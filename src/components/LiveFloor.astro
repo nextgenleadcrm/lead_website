@@ -1,0 +1,209 @@
+---
+// The hero: a small front office the visitor can play with. The signs over the doors follow the business the visitor chooses (name=business). The rule is src/lib/routing.ts, the drawing is src/lib/iso.ts.
+import { DESKS, DOORS, floorScene } from '../lib/floor';
+import { LINE } from '../lib/iso';
+---
+<div class="live" id="live">
+  <div class="stage" set:html={floorScene()} />
+  <div class="panel">
+    <p class="say" id="say" aria-live="polite">Each painted line is one of your numbers. It leads to the people who answer it.</p>
+    <div class="buttons">
+      {DOORS.map((d, i) => <button type="button" data-send={i} style={`--c:${LINE[d.line]}`}>{d.call ? 'Call the phone line' : `Write to ${d.label}`}</button>)}
+    </div>
+    <p class="hint">Tap {DESKS.map((d) => d.name).slice(0, -1).join(', ')} or {DESKS.at(-1)!.name} to send them on a break. The number over each person is their open leads.</p>
+    <label class="switch"><input type="checkbox" id="silent" /><span>First person doesn’t reply</span></label>
+  </div>
+</div>
+
+<script>
+  import { choose, type Rep } from '../lib/routing';
+  import { BUSINESSES } from '../lib/businesses';
+  import { at } from '../lib/iso';
+  import { DESKS, DOORS, SEATS, routeTo, type Pt } from '../lib/floor';
+
+  const live = document.getElementById('live')!;
+  const svg = live.querySelector('svg')!;
+  const layer = svg.querySelector('#tokens')!;
+  const say = document.getElementById('say')!;
+  const silent = document.getElementById('silent') as HTMLInputElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const labels = DOORS.map((d) => d.label);
+  const NAMES = ['Asha', 'Imran', 'Leela', 'Farah', 'Arjun', 'Sunita', 'Joseph', 'Kavita'];
+  const reps: Rep[] = DESKS.map((d) => ({ name: d.name, load: d.load, max: 20, state: 'online', numbers: d.numbers }));
+  const parts = DESKS.map((_, i) => {
+    const g = svg.querySelector<SVGGElement>(`[data-rep="${i}"]`)!;
+    return { g, num: g.querySelector('.num')!, clock: g.querySelector<SVGCircleElement>('.clock')! };
+  });
+  let sent = 0, busy = 0, waiting: (() => void)[] = [];
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? Math.min(ms, 900) : ms));
+  function draw() {
+    reps.forEach((r, i) => {
+      const { g, num } = parts[i];
+      const away = r.state === 'break';
+      num.textContent = away ? 'Break' : String(r.load);
+      g.classList.toggle('away', away);
+      g.setAttribute('aria-pressed', String(away));
+      g.setAttribute('aria-label', away ? `${r.name}, on a break. Bring back.` : `${r.name}, ${r.load} open leads. Send on a break.`);
+    });
+  }
+  const list = (names: string[]) => names.join(names.length > 2 ? ', ' : ' and ');
+
+  /** Moves a bubble along floor points */
+  function walk(token: SVGGElement, points: Pt[]): Promise<void> {
+    const put = (x: number, y: number, hop = 0) => { const [px, py] = at(x, y); token.setAttribute('transform', `translate(${px} ${py - 26 - hop})`); };
+    const last = points[points.length - 1];
+    if (still) { put(...last); return Promise.resolve(); }
+    const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0), ms = 300 + total * 135;
+    return new Promise((done) => {
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / ms), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        let left = e * total, i = 0;
+        while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
+        const k = lengths[i] ? left / lengths[i] : 1, a = points[i], b = points[i + 1];
+        put(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.abs(Math.sin(left * 2.4)) * 4);
+        if (t < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /** The ring round a person's number: the five minutes, made short. Two leads at one desk share it: the later one shows. */
+  const turn = DESKS.map(() => 0);
+  async function runClock(i: number, share: number, ms: number) {
+    const { clock } = parts[i], mine = ++turn[i];
+    clock.getAnimations().forEach((a) => a.cancel());
+    clock.style.opacity = '1';
+    clock.style.strokeDashoffset = still ? String(share) : '0';
+    if (!still) clock.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: share }], { duration: ms, fill: 'forwards' });
+    await wait(ms);
+    if (turn[i] !== mine) return;
+    clock.getAnimations().forEach((a) => a.cancel());
+    clock.style.opacity = '0';
+  }
+
+  async function send(number: number, noReply = silent.checked) {
+    if (busy >= 5) return;
+    busy++;
+    const door = DOORS[number], who = NAMES[sent++ % NAMES.length], verb = door.call ? 'calls' : 'writes to';
+    const token = (svg.querySelector(door.call ? '#tpl-call' : '#tpl-text') as SVGGElement).cloneNode(true) as SVGGElement;
+    token.removeAttribute('id');
+    token.querySelector('path')!.setAttribute('fill', door.color);
+    layer.append(token);
+    let from: Pt[] | null = null, tried: number[] = [];
+    say.textContent = `${who} ${verb} ${door.call ? 'the phone line' : labels[number]}.`;
+    for (;;) {
+      const { winner } = choose(reps, number, null, tried);
+      const team = reps.map((r, i) => ({ r, i })).filter(({ r }) => r.numbers.includes(number));
+      if (winner === null) {
+        say.textContent = `${list(team.map(({ r }) => r.name))} can’t take it now, so ${who} keeps a place in the queue. Bring someone back and it goes to them.`;
+        await walk(token, from ? [from[0], SEATS] : [[0.5, door.y], [1.1, door.y], [1.1, SEATS[1]], SEATS]);
+        await new Promise<void>((r) => waiting.push(r));
+        from = [SEATS]; tried = [];
+        continue;
+      }
+      const rep = reps[winner];
+      if (!tried.length) {
+        const others = team.filter(({ i }) => i !== winner);
+        const other = others[0]?.r;
+        say.textContent = other?.state === 'break' ? `${other.name} is on a break, so ${who}’s message goes to ${rep.name}.`
+          : `${rep.name} has ${rep.load} open leads and ${other?.name} has ${other?.load}, so ${rep.name} gets it.`;
+      }
+      rep.load++;
+      await walk(token, routeTo(number, winner, from));
+      draw();
+      if (noReply && !tried.length && team.some(({ r, i }) => i !== winner && r.state === 'online')) {
+        say.textContent = `${rep.name} has five minutes to reply. The clock is running.`;
+        await runClock(winner, 1, 3000);
+        rep.load--; draw();
+        tried = [winner]; from = [[DESKS[winner].x, 3.05]];
+        const next = choose(reps, number, null, tried).winner;
+        say.textContent = next === null ? `No reply from ${rep.name}.` : `No reply in five minutes, so it moves to ${reps[next].name}. ${who} doesn’t have to ask again.`;
+        continue;
+      }
+      await runClock(winner, 0.35, 1500);
+      token.innerHTML = svg.querySelector('#tpl-done')!.innerHTML;
+      say.textContent = `${rep.name} ${door.call ? 'picks up' : 'replies'} in time. ${who} stays with ${rep.name} from now on.`;
+      await wait(1400);
+      token.remove();
+      busy--;
+      setTimeout(() => { rep.load = Math.max(0, rep.load - 1); draw(); release(); }, 14000); // the lead is closed later on
+      return;
+    }
+  }
+  function release() { const all = waiting; waiting = []; all.forEach((go) => go()); }
+  function toggle(i: number) {
+    touched = true;
+    const r = reps[i];
+    r.state = r.state === 'break' ? 'online' : 'break';
+    say.textContent = r.state === 'break' ? `${r.name} is on a break and gets no new leads.` : `${r.name} is back.`;
+    draw();
+    if (r.state === 'online') release();
+  }
+
+  let touched = false;
+  // Another business: its own signs, the same rule
+  document.querySelectorAll<HTMLInputElement>('[name=business]').forEach((r) => r.addEventListener('change', () => {
+    touched = true;
+    const b = BUSINESSES.find((x) => x.id === r.value)!;
+    b.doors.forEach((name, i) => {
+      labels[i] = name;
+      svg.querySelector(`[data-door="${i}"] text`)!.textContent = name;
+      live.querySelector(`[data-send="${i}"]`)!.textContent = `Write to ${name}`;
+    });
+    say.textContent = `${b.name} might have a number for ${b.doors[0].toLowerCase()} and one for ${b.doors[1].toLowerCase()}. Send a message to one of them.`;
+  }));
+  live.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((b) => b.addEventListener('click', () => { touched = true; void send(+b.dataset.send!); }));
+  parts.forEach(({ g }, i) => {
+    g.addEventListener('click', () => toggle(i));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } });
+  });
+  document.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { touched = true; void send(0); }));
+  draw();
+
+  // Once, when it is first seen: one lead that is answered, and one that has to move. Then it waits for the visitor.
+  if (!still) new IntersectionObserver(async (seen, me) => {
+    if (!seen.some((s) => s.isIntersecting)) return;
+    me.disconnect();
+    await wait(1700);
+    if (!touched) await send(0, false);
+    await wait(900);
+    if (!touched) await send(1, true);
+    await wait(1600);
+    if (!touched) say.textContent = 'Your turn. Send a message, or give someone a break.';
+  }, { threshold: 0.3 }).observe(live.querySelector(".stage")!);
+</script>
+
+<style is:global>
+  .live .painted { stroke-dasharray: 1; stroke-dashoffset: 1; animation: paint 1.3s .15s cubic-bezier(.5, 0, .2, 1) forwards; }
+  @keyframes paint { to { stroke-dashoffset: 0; } }
+  .live [data-rep] { cursor: pointer; outline: none; }
+  .live [data-rep] .who { transition: opacity .25s; }
+  .live [data-rep].away .who { opacity: .28; }
+  .live [data-rep] .plate { transition: fill .15s; }
+  .live [data-rep]:hover .plate { fill: #ffe9b8; }
+  .live [data-rep]:focus-visible .plate { stroke: var(--blue); stroke-width: 5; }
+  .live [data-rep] .num { font-size: 24px; font-weight: 680; }
+  .live [data-rep].away .num { font-size: 17px; }
+  .live .clock { opacity: 0; stroke-dasharray: 1; }
+</style>
+<style>
+  .live { display: contents; }
+  .stage { min-width: 0; }
+  .panel { background: var(--paper); border-radius: 12px; padding: 20px 26px 16px; display: grid; grid-template-columns: minmax(0, 1.05fr) auto; gap: 8px 40px; align-items: center; }
+  .say { font-size: 1.4rem; line-height: 1.28; font-weight: 580; font-stretch: 90%; min-height: 2.56em; display: flex; align-items: center; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .buttons button { min-height: 48px; padding: 6px 15px 3px; border: 0; border-radius: 8px; background: var(--floor); font-weight: 580; border-left: 9px solid var(--c); text-align: left; }
+  .buttons button:hover { background: #dfe9e7; }
+  .switch { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; }
+  .switch input { appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 14px; background: #8aa3a2; position: relative; cursor: pointer; transition: background-color .15s; }
+  .switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked { background: var(--teal); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .switch span { padding-top: 3px; }
+  .hint { font-size: 1rem; line-height: 1.4; color: var(--soft); }
+  @media (max-width: 1080px) { .panel { grid-template-columns: 1fr; padding: 18px 18px 14px; gap: 14px; } .say { min-height: 3.84em; font-size: 1.3rem; } .buttons { order: 1; } .switch { order: 2; } .hint { order: 3; } }
+  @media (max-width: 520px) { .buttons { display: grid; } }
+</style>

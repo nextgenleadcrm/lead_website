@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import Chat from '../components/Chat.astro';
+import { BUSINESSES } from '../lib/businesses';
+import { frontScene, streetScene } from '../lib/scenes';
+const day = [
+  { t: '8:30', sky: 'dawn', h: 'Before the doors open', p: 'Eleven people wrote in the night. Each one was told when you open, and each has a place in the queue.' },
+  { t: '10:00', sky: 'day', h: 'The team comes online', p: 'Meera, Rahul and Sana set themselves to online. The queue empties in the order people wrote, a few leads to each.' },
+  { t: '11:15', sky: 'day', h: 'The phone rings while everyone is talking', p: 'The missed call becomes a task with fifteen minutes on it. Sana calls back as soon as the line is free.' },
+  { t: '13:00', sky: 'day', h: 'Meera goes to lunch', p: 'One tap on Break. New leads go to Rahul and Sana, and Meera’s customers stay with Meera.' },
+  { t: '15:30', sky: 'day', h: 'A quiet customer comes back to mind', p: 'Leela wanted to think it over until today. The task says so, and Rahul writes before Leela buys somewhere else.' },
+  { t: '17:45', sky: 'dusk', h: 'The manager looks at the day', p: 'How fast the first replies were, who carried the most, and how many leads were won.' },
+  { t: '20:10', sky: 'night', h: 'Closed, but not silent', p: 'A new message gets your after-hours reply, with the time you open again.' },
+];
+const langs = [['English', 'en'], ['हिंदी', 'hi'], ['मराठी', 'mr'], ['বাংলা', 'bn'], ['தமிழ்', 'ta'], ['తెలుగు', 'te'], ['ગુજરાતી', 'gu'], ['ಕನ್ನಡ', 'kn'], ['മലയാളം', 'ml'], ['ਪੰਜਾਬੀ', 'pa'], ['ଓଡ଼ିଆ', 'or'], ['اردو', 'ur'], ['नेपाली', 'ne']];
+---
+<Base title="Who it’s for" description="Lead Desk fits any business that customers write to or call: shops, clinics, institutes, property and home services. Choose yours and see it at work.">
+  <section class="who" id="who" data-pick="shop">
+    <div class="wrap">
+      <div class="intro">
+        <h1>For any business people write to</h1>
+        <p class="lead">The questions differ from a shop to a clinic. The work is the same: someone has to answer soon, and nobody may be forgotten.</p>
+      </div>
+      <div class="pic" set:html={streetScene()} />
+      <div class="tabs" role="tablist" aria-label="Kinds of business">
+        {BUSINESSES.map((b, i) => <button role="tab" id={`kind-${b.id}`} data-id={b.id} aria-controls={`for-${b.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:var(--${b.line})`}>{b.name}</button>)}
+      </div>
+      {BUSINESSES.map((b, i) => (
+        <div class="kind" role="tabpanel" id={`for-${b.id}`} aria-labelledby={`kind-${b.id}`} hidden={i > 0}>
+          <div class="chat"><Chat from="customer" text={b.ask} time="10:14" /><Chat from="team" text={b.reply} time="10:16" /></div>
+          <div>
+            <p class="signs" aria-label="Its numbers"><span class="teal">{b.doors[0]}</span><span class="marigold">{b.doors[1]}</span><span class="rose">Phone line</span></p>
+            <ul class="facts" style={`--line:var(--${b.line})`}>{b.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </div>
+      ))}
+      <p class="small other">Something else? If customers ask before they buy, book or visit, it fits. <a href="/demo">Tell us what you do</a>.</p>
+    </div>
+  </section>
+
+  <section class="day" id="day" data-sky="dawn">
+    <div class="wrap">
+      <div class="view">
+        <h2>A day at the front desk</h2>
+        <div class="pic" set:html={frontScene()} />
+      </div>
+      <ol>{day.map((s) => <li data-sky={s.sky}><time>{s.t}</time><h3>{s.h}</h3><p>{s.p}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="band"><div class="wrap two">
+    <h2>Several branches, one set of numbers</h2>
+    <div>
+      <p class="lead">Customers don’t have to know which number belongs to which branch.</p>
+      <ul class="facts" style="--line:var(--blue)">
+        <li>Your WhatsApp numbers serve all your branches. The first questions find out which one the customer means.</li>
+        <li>A branch manager sees the leads of their own branches. The administrator sees all of them.</li>
+        <li>Reports and lists can be cut to one branch.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band tongues"><div class="wrap">
+    <h2>Your customers’ languages</h2>
+    <p class="lead">Booking confirmations and reminders go out in the language the customer chose. You decide which ones you offer, and you can change every word.</p>
+    <ul>{langs.map(([n, l]) => <li lang={l} dir={l === 'ur' ? 'rtl' : undefined}>{n}</li>)}</ul>
+  </div></section>
+</Base>
+<script>
+  // Choosing a kind of business puts a message over its building on the street. A click on the building chooses it too.
+  const who = document.getElementById('who')!;
+  const tabs = [...who.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const open = (id: string) => {
+    who.dataset.pick = id;
+    tabs.forEach((t) => {
+      const on = t.dataset.id === id;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      document.getElementById(`for-${t.dataset.id}`)!.hidden = !on;
+    });
+    who.querySelectorAll<SVGGElement>('[data-mark]').forEach((g) => g.classList.toggle('off', g.dataset.mark !== id));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => open(t.dataset.id!));
+    t.addEventListener('keydown', (e) => {
+      const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+      if (to === null) return;
+      const next = tabs[(to + tabs.length) % tabs.length];
+      open(next.dataset.id!); next.focus();
+    });
+  });
+  who.querySelectorAll<SVGGElement>('[data-b]').forEach((g) => g.addEventListener('click', () => open(g.dataset.b!)));
+  open('shop');
+
+  // The sky over the shop front follows the hour that is being read
+  const day = document.getElementById('day')!;
+  const items = [...day.querySelectorAll<HTMLElement>('li')];
+  const pick = () => {
+    const line = innerHeight * (innerWidth > 1000 ? 0.55 : 0.8);
+    let now = items[0];
+    for (const li of items) if (li.getBoundingClientRect().top < line) now = li;
+    items.forEach((li) => li.classList.toggle('on', li === now));
+    day.dataset.sky = now.dataset.sky!;
+  };
+  addEventListener('scroll', pick, { passive: true });
+  pick();
+</script>
+<style>
+  .who { padding: 34px 0 var(--gap); }
+  .who .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; column-gap: 30px; }
+  .intro { display: grid; gap: 24px; }
+  h1 { font-size: clamp(2.7rem, 5.4vw, 4.7rem); }
+  .who .pic { margin-right: -40px; }
+  .who :global([data-b]) { cursor: pointer; }
+  .who :global([data-mark]) { pointer-events: none; transition: opacity .2s, transform .35s cubic-bezier(.2, .8, .3, 1.4); }
+  .who :global([data-mark].off) { opacity: 0; transform: translateY(46px); }
+  .tabs, .kind, .other { grid-column: 1 / -1; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+  .tabs button { flex: 1 0 auto; background: none; border: 0; border-bottom: 8px solid var(--rule); padding: 12px 14px 8px; font-size: 1.2rem; font-weight: 600; font-stretch: 86%; color: var(--soft); }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected=true] { border-bottom-color: var(--c); color: var(--ink); }
+  .kind { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px 64px; align-items: center; margin-top: 30px; min-height: 270px; }
+  .kind[hidden] { display: none; }
+  .chat { background: #dbe7e4; border-radius: 14px; padding: 26px clamp(14px, 3vw, 32px); display: grid; gap: 10px; }
+  .signs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .signs span { padding: 9px 16px 5px; border-radius: 5px; font-weight: 650; font-stretch: 82%; font-size: 1.2rem; line-height: 1.3; color: #fff; background: #0a6a62; }
+  .signs .marigold { background: var(--marigold); color: var(--ink); }
+  .signs .rose { background: var(--rose-ink); }
+  .other { margin-top: 26px; }
+
+  .day { --lit: #9fd6dd; --off: #9fd6dd; --sky: #fdeedd; background: var(--sky); padding: 90px 0; overflow: clip; transition: background-color .9s, color .9s; }
+  .day[data-sky=day] { --sky: #dcecf8; }
+  .day[data-sky=dusk] { --sky: #f3cfc4; --lit: #ffe08a; }
+  .day[data-sky=night] { --sky: #0c2b45; color: #fff; --lit: #ffd86b; --off: #2f5068; }
+  .day .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 60px; }
+  .view { position: sticky; top: 110px; align-self: start; }
+  .view .pic { margin: 10px 0 0 -30px; max-width: 620px; }
+  .view :global(.win) { fill: var(--off); transition: fill .9s; }
+  .view :global(.w0), .view :global(.w2), .view :global(.w3) { fill: var(--lit); }
+  .day ol { padding-top: 16vh; }
+  .day li { min-height: 46vh; opacity: .72; transition: opacity .3s; }
+  .day li.on { opacity: 1; }
+  .day li:last-child { min-height: 34vh; }
+  .day time { font-size: 4.2rem; font-weight: 700; font-stretch: 75%; line-height: 1; letter-spacing: -.02em; }
+  .day h3 { font-size: 1.75rem; margin: 4px 0 8px; line-height: 1.12; }
+  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px 60px; }
+  .two .facts { margin-top: 26px; }
+  .tongues { background: var(--paper); }
+  .tongues .lead { margin-top: 20px; }
+  .tongues ul { display: flex; flex-wrap: wrap; gap: 4px 44px; margin-top: 40px; font-size: clamp(2.1rem, 5.2vw, 4.2rem); font-weight: 640; line-height: 1.5; font-family: var(--font), "Nirmala UI", "Noto Sans", sans-serif; }
+  @media (max-width: 1000px) {
+    .who .wrap, .day .wrap, .two { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .who .pic { margin: 0 -14px; }
+    .kind { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+    /* The picture stays under the menu, on its own piece of sky, and the hours pass below it */
+    .day { padding: 50px 0 40px; }
+    .view { top: 88px; z-index: 2; padding: 6px var(--side); margin-inline: calc(-1 * var(--side)); background: var(--sky); transition: background-color .9s; }
+    .view::before { content: ""; position: absolute; inset: -100px 0 100%; height: 100px; background: inherit; }
+    .view .pic { margin: 0 auto; max-width: 270px; }
+    .day ol { padding-top: 20px; }
+    .day li { min-height: 0; padding: 26px 0 44px; }
+    .day li:last-child { min-height: 0; }
+    .tongues ul { gap: 0 26px; }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+// The five-minute rule as a corridor: the visitor drags the waiting message from desk to desk.
+import type { Look } from '../lib/iso';
+import { figure } from '../lib/scenes';
+const people: { name: string; at: string; look: Look }[] = [
+  { name: 'Meera', at: '0:00', look: { style: 'bun', shirt: '#2f6fed', skin: '#c48a5e' } },
+  { name: 'Rahul', at: '5:00', look: { style: 'short', shirt: '#0f8b80', skin: '#a86c44' } },
+  { name: 'Sana', at: '10:00', look: { style: 'scarf', hair: '#9a6fd0', shirt: '#9a6fd0', skin: '#d3a077' } },
+  { name: 'Priya, manager', at: '15:00', look: { style: 'long', shirt: '#ffb81c', skin: '#b97a50' } },
+];
+---
+<div class="corridor" id="corridor" style="--p:.28">
+  <div class="big"><output id="clock" for="minutes">4:12</output><p id="state" aria-live="polite">Meera has 48 seconds left to reply.</p></div>
+  <div class="hall">
+    <ul>{people.map((p, i) => <li data-i={i}><span class="fig" set:html={figure(p.look)} /><b>{p.name}</b><span>{p.at}</span></li>)}</ul>
+    <div class="rail"><i></i></div>
+    <input id="minutes" type="range" min="0" max="960" step="4" value="252" aria-label="Minutes since the customer wrote" />
+  </div>
+  <p class="small">Drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.</p>
+</div>
+<script>
+  const root = document.getElementById('corridor')!;
+  const input = root.querySelector('input')!, clock = document.getElementById('clock')!, state = document.getElementById('state')!;
+  const items = [...root.querySelectorAll('li')];
+  const NAMES = ['Meera', 'Rahul', 'Sana'];
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function draw() {
+    const s = +input.value, i = Math.min(3, Math.floor(s / 300)), left = 300 - (s % 300);
+    root.style.setProperty('--p', String(s / 960));
+    clock.textContent = mmss(s);
+    items.forEach((li, n) => { li.classList.toggle('on', n === i || (i === 3 && n === 2)); li.classList.toggle('past', n < i && !(i === 3 && n === 2)); });
+    const time = left >= 60 ? `${Math.floor(left / 60)} min ${left % 60 ? `${left % 60} s` : ''}`.trim() : `${left} seconds`;
+    state.textContent = i === 0 ? `Meera has ${time} left to reply.`
+      : i < 3 ? `${NAMES[i - 1]} did not reply, so ${NAMES[i]} has it now, with ${time} left.`
+        : 'Two moves and no reply. The lead stays with Sana, and Priya gets an alert.';
+    input.setAttribute('aria-valuetext', `${mmss(s)}. ${state.textContent}`);
+  }
+  input.addEventListener('input', draw);
+  draw();
+</script>
+<style>
+  .corridor { --inset: 12.5%; }
+  .big { display: grid; grid-template-columns: auto 1fr; gap: 10px 44px; align-items: end; }
+  output { font-size: clamp(6rem, 17vw, 14rem); font-weight: 700; font-stretch: 75%; line-height: .78; letter-spacing: -.03em; color: var(--marigold); min-width: 2.05em; font-variant-numeric: tabular-nums; }
+  #state { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 580; font-stretch: 86%; line-height: 1.2; max-width: 17em; min-height: 3.6em; display: flex; align-items: end; }
+  .hall { position: relative; margin-top: 38px; }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); }
+  li { display: grid; justify-items: center; text-align: center; line-height: 1.25; opacity: .74; transition: opacity .2s; }
+  li.on { opacity: 1; }
+  li.past { opacity: .6; }
+  li .fig { width: clamp(70px, 11vw, 132px); }
+  li .fig :global(ellipse) { fill: #000; opacity: .3; }
+  li b { font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-stretch: 84%; margin-top: 8px; }
+  li span:last-child { color: #b9d3d1; }
+  .rail { height: 14px; border-radius: 7px; background: #1f565d; margin: 30px var(--inset) 0; position: relative; }
+  .rail i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 106.67%); max-width: 100%; background: var(--marigold); border-radius: 7px; }
+  .rail::before, .rail::after { content: ""; position: absolute; top: -7px; width: 4px; height: 28px; background: #4d787b; }
+  .rail::before { left: 33.33%; } .rail::after { left: 66.66%; }
+  input { position: absolute; left: calc(var(--inset) - 32px); width: calc(100% - 2 * var(--inset) + 64px + (100% - 2 * var(--inset)) * .0667); bottom: -25px; height: 64px; margin: 0; background: none; appearance: none; cursor: grab; }
+  input:active { cursor: grabbing; }
+  input::-webkit-slider-thumb { appearance: none; width: 64px; height: 54px; border: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 54'><path d='M8 2h48a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H27L15 53V42H8a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7z' fill='white' stroke='%2307343a' stroke-width='2'/><path d='M14 16h36M14 28h23' stroke='%230f8b80' stroke-width='6' stroke-linecap='round'/></svg>") center / contain no-repeat; }
+  input::-moz-range-thumb { width: 64px; height: 54px; border: 0; border-radius: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 54'><path d='M8 2h48a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H27L15 53V42H8a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7z' fill='white' stroke='%2307343a' stroke-width='2'/><path d='M14 16h36M14 28h23' stroke='%230f8b80' stroke-width='6' stroke-linecap='round'/></svg>") center / contain no-repeat; }
+  .small { color: #b9d3d1; margin-top: 50px; }
+  @media (max-width: 700px) { .big { grid-template-columns: 1fr; } #state { min-height: 3.6em; align-items: start; } }
+</style>

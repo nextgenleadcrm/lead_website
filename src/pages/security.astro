@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
+import { SITE } from '../lib/site';
+import { recordsScene } from '../lib/scenes';
+const see = [
+  ['Their own leads and conversations', true, true, true], ['Leads of their branches', false, true, true], ['The queue, the team and reports', false, true, true],
+  ['All branches', false, false, true], ['Changes to settings, numbers and templates', false, false, true],
+] as const;
+const points = [
+  ['Your records are kept apart', 'Each business has its own set of tables. One business’s users can’t reach another’s, and yours can have its own web address.'],
+  ['Secrets are encrypted', 'WhatsApp and telephone keys are stored encrypted. Passwords are stored so that nobody can read them back, not even us.'],
+  ['Logs without customers', 'Message text, names and phone numbers are not written to the system’s logs.'],
+  ['Numbers are masked', 'Lists show only part of a phone number. The full one is on the lead, for the people who may open it.'],
+  ['Sessions end', 'Someone who walks away is signed out after a time you set. An administrator can close a person’s access at any time.'],
+  ['Encrypted on the way', 'The browser, the mobile app and WhatsApp reach Lead Desk over encrypted connections only.'],
+];
+---
+<Base title="Privacy and security" description="Who can see a customer’s details in Lead Desk, how secrets are stored, what is never logged and what the AI assistant is given.">
+  <Opening title="Only the people who need it" scene={recordsScene()}>
+    What a customer writes to you is private. This page is for the person who has to approve the system: what is stored, who sees it and what is never written down.
+  </Opening>
+
+  <section class="band see"><div class="wrap">
+    <h2>Who sees what</h2>
+    <div class="scroll"><table>
+      <thead><tr><td></td><th scope="col">Team member</th><th scope="col">Manager</th><th scope="col">Administrator</th></tr></thead>
+      <tbody>{see.map(([what, ...r]) => <tr><th scope="row">{what}</th>{r.map((y) => <td class={y ? 'yes' : 'no'}>{y ? 'Yes' : 'No'}</td>)}</tr>)}</tbody>
+    </table></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>How it is kept safe</h2>
+    <dl>{points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </div></section>
+
+  <section class="band on-sign"><div class="wrap pair">
+    <h2>And the services around it</h2>
+    <div>
+      <ul class="facts" style="--line:var(--blue)">
+        <li>WhatsApp messages pass through Meta, which has its own terms.</li>
+        <li>The AI assistant is off until you turn it on. It is given what the customer writes, without the name and number on the lead, and works in India unless you choose otherwise.</li>
+        <li>This website sets no cookies and loads nothing from anyone else.</li>
+      </ul>
+      <p class="more">Questions from your IT or legal team: <a href={`mailto:${SITE.privacyEmail}`}>{SITE.privacyEmail}</a>. The full text is in the <a href={`${SITE.app}/privacy`}>privacy policy</a>.</p>
+    </div>
+  </div></section>
+</Base>
+<style>
+  .see { background: var(--paper); }
+  .scroll { overflow-x: auto; margin-top: 36px; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { text-align: left; padding: 17px 16px 12px; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { padding-left: 0; }
+  thead th { font-size: 1.25rem; font-stretch: 86%; border-bottom: 9px solid var(--blue); }
+  thead td { border-bottom: 9px solid var(--rule); }
+  tbody th { font-weight: 480; }
+  .yes { font-weight: 680; color: var(--blue-ink); }
+  .no { color: var(--soft); }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 52px; margin-top: 44px; }
+  dt { font-size: 1.5rem; font-weight: 640; font-stretch: 86%; line-height: 1.15; }
+  dd { color: var(--soft); margin-top: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px 72px; }
+  .more { margin-top: 30px; color: #b9d3d1; }
+  .more a { color: #fff; }
+  @media (max-width: 900px) { dl { grid-template-columns: 1fr 1fr; gap: 32px; } .pair { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) { dl { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Chat from '../components/Chat.astro';
+import inbox from '../assets/shots/inbox.png';
+import tasks from '../assets/shots/tasks.png';
+import order from '../assets/shots/order.png';
+import month from '../assets/shots/appointments-month.png';
+import queue from '../assets/shots/queue.png';
+import team from '../assets/shots/team.png';
+import alerts from '../assets/shots/alerts.png';
+import kpis from '../assets/shots/kpis.png';
+const parts = [
+  { id: 'inbox', name: 'Inbox', line: 'teal', img: inbox, title: 'Every conversation, with its clock', facts: ['WhatsApp messages and calls from one customer sit in one conversation.', 'Photos, voice notes and documents open where they were sent.', 'WhatsApp calls are answered in the browser.'] },
+  { id: 'orders', name: 'Leads and orders', line: 'rose', img: order, title: 'What the customer wants, beside what they wrote', facts: ['Product, quantity, size and delivery address are fields of the lead.', 'A lead moves from New to Contacted, Qualified, Follow-up and Converted.', 'A lost lead keeps its reason: price, no response, bought elsewhere.', 'Businesses that only take bookings can turn orders off.'] },
+  { id: 'tasks', name: 'Tasks', line: 'marigold', img: tasks, crop: true, title: 'What was promised, and when', facts: ['Follow-ups and calls to return, by overdue, today and later.', 'A missed call makes its own task.'] },
+  { id: 'appointments', name: 'Appointments', line: 'blue', img: month, title: 'Who is booked, by day, week and month', facts: ['Free times come from each person’s own days and your opening hours. Here it is a clinic with three doctors.', 'The customer gets a confirmation, and reminders 24 hours and 2 hours before.', 'Confirm, reschedule and cancel are buttons in the reminder.'] },
+  { id: 'queue', name: 'Queue', line: 'rose', img: queue, title: 'Nothing waits out of sight', facts: ['See what waits on each of your numbers, and for how long.', 'What the customer already answered is beside the name.', 'Assign by hand, or let the next free person take it.'] },
+  { id: 'flows', name: 'Flows', line: 'teal', title: 'Draw the first questions yourself', facts: ['Ask for the language, the product, the branch or, in a clinic, the doctor.', 'Join the steps on a drawing, then play it before customers see it.', 'A flow can book a visit, send a picture, or hand over to a person.'] },
+  { id: 'messages', name: 'Templates and broadcasts', line: 'marigold', title: 'Reach customers who agreed to hear from you', facts: ['Write templates in the app and send them to Meta for approval.', 'Choose the audience from your contacts, or upload an Excel or CSV list.', 'Follow what was delivered, read and answered.', 'A customer who writes STOP gets no more of them.'] },
+  { id: 'team', name: 'Team and alerts', line: 'blue', img: team, more: alerts, title: 'Who is here, and who needs help', facts: ['Shifts, limits, languages and numbers for each person.', 'An alert when a lead waited too long, moved twice, or a message could not be sent.'] },
+  { id: 'reports', name: 'Reports', line: 'rose', img: kpis, title: 'Did we answer in time?', facts: ['Time to the first reply, and how often it was late.', 'Missed calls, and how many were returned in 15 minutes.', 'From first message to a won lead, step by step.'] },
+];
+---
+<Base title="Product" description="Inbox, orders, tasks, appointments, queue, message flows, broadcasts, team and reports: every part of Lead Desk with real screens.">
+  <div class="wrap top"><h1>All the parts, in the order you meet them</h1><p class="lead">These are real screens of Lead Desk with example data. The app is in English and Hindi.</p></div>
+  <div class="wrap body">
+    <nav aria-label="Parts of Lead Desk" id="parts">{parts.map((p) => <a href={`#${p.id}`} style={`--c:var(--${p.line})`}>{p.name}</a>)}</nav>
+    <div>
+      {parts.map((p) => (
+        <section id={p.id} style={`--line:var(--${p.line})`}>
+          <h2>{p.title}</h2>
+          <ul class="facts">{p.facts.map((f) => <li>{f}</li>)}</ul>
+          {p.img && <div class:list={["monitor", p.crop && "crop"]}><Image src={p.img} alt={`The ${p.name} page of Lead Desk, example data`} widths={[600, 1000, 1700]} sizes="(max-width: 1000px) 92vw, 880px" /></div>}
+          {p.more && <div class="monitor crop second"><Image src={p.more} alt="The Alerts page of Lead Desk, example data" widths={[600, 1000, 1700]} sizes="(max-width: 1000px) 92vw, 880px" /></div>}
+          {p.id === 'flows' && <svg class="flow" viewBox="0 0 880 400" role="img" aria-label="A flow: the customer writes, chooses a language, and then buys, asks a question or reads the opening hours.">
+            <g fill="none" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M130 200H270" stroke="#0f8b80" /><path d="M430 200h40q20 0 20-20v-80q0-20 20-20h50" stroke="#2f6fed" /><path d="M430 200H560" stroke="#ffb81c" /><path d="M430 200h40q20 0 20 20v80q0 20 20 20h50" stroke="#e5476d" />
+            </g>
+            <g font-weight="620" font-size="25" fill="#0b2c31">
+              <circle cx="82" cy="200" r="52" fill="#07343a" /><path d="M56 180h52a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H78l-12 12v-12H56a7 7 0 0 1-7-7v-26a7 7 0 0 1 7-7z" fill="#fff" />
+              {[[270, 145, 'Which', 'language?']].map(([x, y, a, b]) => <><rect x={x} y={y} width="170" height="110" rx="10" fill="#fff" /><text x={+x + 85} y={+y + 48} text-anchor="middle">{a}</text><text x={+x + 85} y={+y + 80} text-anchor="middle">{b}</text></>)}
+              {[[30, '#2f6fed', 'Buy something', 'Shows your products'], [150, '#ffb81c', 'Ask a question', 'Goes to a person'], [270, '#e5476d', 'Opening hours', 'Answers by itself']].map(([y, c, a, b]) => <><rect x="560" y={y} width="300" height="100" rx="10" fill="#fff" /><rect x="560" y={y} width="12" height="100" rx="4" fill={c} /><text x="594" y={+y + 46}>{a}</text><text x="594" y={+y + 76} font-size="21" font-weight="420" fill="#46626a">{b}</text></>)}
+            </g>
+          </svg>}
+          {p.id === 'messages' && <div class="talk"><Chat from="team" text="Hello Fatima, our winter sale starts this Saturday at the Lake Road store. Shall we call you about the oak table?" time="11:00" buttons={['Yes, call me', 'Stop these messages']} /><Chat from="customer" text="Yes, call me" time="11:04" /></div>}
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
+<script>
+  // The side list marks the part that is being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#parts a')];
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((a) => (a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  }), { rootMargin: '-35% 0px -60%' });
+  document.querySelectorAll('section[id]').forEach((s) => seen.observe(s));
+</script>
+<style>
+  .top { padding-top: clamp(48px, 7vw, 90px); display: grid; gap: 22px; }
+  .top h1 { max-width: 11em; font-size: clamp(2.7rem, 5.8vw, 5rem); }
+  .body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 72px; margin-top: clamp(40px, 6vw, 80px); padding-bottom: var(--gap); }
+  nav { position: sticky; top: 112px; align-self: start; display: grid; }
+  nav a { color: var(--soft); text-decoration: none; padding: 10px 0 7px 18px; border-left: 9px solid var(--rule); font-weight: 560; line-height: 1.25; }
+  nav a:hover { color: var(--ink); }
+  nav a[aria-current] { border-left-color: var(--c); color: var(--ink); font-weight: 680; }
+  section + section { margin-top: clamp(80px, 9vw, 130px); }
+  section h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); }
+  .facts { margin: 22px 0 32px; max-width: 42em; }
+  .second { margin-top: 20px; }
+  .crop :global(img) { aspect-ratio: 2.9; object-fit: cover; object-position: top; }
+  .flow { width: 100%; height: auto; background: #dbe7e4; border-radius: 14px; }
+  .talk { background: #dbe7e4; border-radius: 14px; padding: 34px clamp(16px, 6vw, 90px); display: grid; gap: 12px; }
+  .talk :global(.msg) { max-width: 420px; }
+  @media (max-width: 1000px) {
+    .body { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    nav { top: 84px; z-index: 5; display: flex; overflow-x: auto; background: var(--floor); margin-inline: calc(-1 * var(--side)); padding: 10px var(--side) 6px; scrollbar-width: none; }
+    nav a { flex: none; border-left: 0; border-bottom: 7px solid var(--rule); padding: 8px 12px 5px; }
+    nav a[aria-current] { border-bottom-color: var(--c); }
+    section { scroll-margin-top: 160px; }
+  }
+</style>

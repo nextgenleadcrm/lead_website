@@ -1,0 +1,21 @@
+---
+// The top of an inner page: what it is about, beside its own scene. `night` puts it on the sign colour.
+interface Props { title: string; scene: string; night?: boolean }
+const { title, scene, night } = Astro.props;
+---
+<section class:list={['opening', night && 'on-sign']}>
+  <div class="wrap">
+    <div class="text"><h1>{title}</h1><p class="lead"><slot /></p><div class="actions"><slot name="actions" /></div></div>
+    <div class="pic" set:html={scene} />
+  </div>
+</section>
+<style>
+  .opening { padding-block: 34px clamp(40px, 6vw, 80px); }
+  .on-sign { background: var(--sign); margin-top: -78px; padding-top: 130px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 20px 40px; }
+  .text { display: grid; gap: 24px; justify-items: start; }
+  h1 { font-size: clamp(2.7rem, 5.8vw, 5rem); }
+  .actions:empty { display: none; }
+  .pic { margin-right: -30px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } .pic { margin: 10px -10px 0; } .on-sign { padding-top: 120px; } }
+</style>

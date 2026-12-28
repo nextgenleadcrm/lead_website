@@ -1,0 +1,104 @@
+---
+// "Who gets it?": the visitor sets each person's state and sees the choice explained. The rule is src/lib/routing.ts.
+import { DESKS } from '../lib/floor';
+import { figure } from '../lib/scenes';
+const STATES = [['online', 'Online'], ['break', 'Break'], ['off', 'Off shift']];
+---
+<form class="board" id="board" autocomplete="off">
+  <fieldset class="ask">
+    <legend>A customer writes to</legend>
+    <label><input type="radio" name="number" value="0" checked /><span>Sales</span></label>
+    <label><input type="radio" name="number" value="1" /><span>Service</span></label>
+    <label><input type="radio" name="number" value="2" /><span>Phone line</span></label>
+  </fieldset>
+  <ul>
+    {DESKS.map((d, i) => (
+      <li data-i={i}>
+        <span class="fig" set:html={figure(d.look)} />
+        <b>{d.name}</b>
+        <fieldset class="state"><legend class="sr">{d.name} is</legend>
+          {STATES.map(([v, t]) => <label><input type="radio" name={`s${i}`} value={v} checked={v === 'online'} /><span>{t}</span></label>)}
+        </fieldset>
+        <label class="load"><span><output>{d.load}</output> of 20 open leads</span><input type="range" name={`l${i}`} min="0" max="20" value={d.load} /></label>
+        <label class="knows"><input type="checkbox" name="known" value={i} /><span>Helped this customer last week</span></label>
+        <p class="why"></p>
+      </li>
+    ))}
+  </ul>
+  <p class="result" aria-live="polite"></p>
+</form>
+<script>
+  import { choose, type Rep, type Why } from '../lib/routing';
+  import { DESKS } from '../lib/floor';
+  const form = document.getElementById('board') as HTMLFormElement;
+  const rows = [...form.querySelectorAll('li')];
+  const NUMBERS = ['Sales', 'Service', 'the phone line'];
+  function draw() {
+    const f = new FormData(form), number = +f.get('number')!, known = f.get('known');
+    const reps: Rep[] = DESKS.map((d, i) => ({ name: d.name, numbers: d.numbers, max: 20, load: +f.get(`l${i}`)!, state: f.get(`s${i}`) as Rep['state'] }));
+    const { winner, why } = choose(reps, number, known === null ? null : +known);
+    const returning = winner !== null && why[winner] === 'returning';
+    const text: Record<Why, string> = {
+      number: 'Doesn’t answer this number', break: 'On a break', off: 'Not on shift', full: 'At the limit of open leads', tried: 'Did not reply',
+      busier: returning ? 'Free, but the customer knows someone' : 'Free, but not the least busy', chosen: 'Gets the lead: the least busy', returning: 'Gets the lead: knows the customer',
+    };
+    rows.forEach((li, i) => {
+      li.classList.toggle('win', i === winner);
+      li.classList.toggle('out', why[i] === 'number');
+      li.querySelector('.why')!.textContent = text[why[i]];
+      li.querySelector('output')!.textContent = String(reps[i].load);
+    });
+    form.querySelector('.result')!.textContent = winner === null
+      ? `Nobody on ${NUMBERS[number]} can take it now. The lead waits in the queue and goes to the first person who is free.`
+      : `${reps[winner].name} gets it and has five minutes to reply.`;
+  }
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'known' && t.checked) form.querySelectorAll<HTMLInputElement>('[name=known]').forEach((k) => { if (k !== t) k.checked = false; });
+    draw();
+  });
+  form.addEventListener('input', draw);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  draw();
+</script>
+<style>
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
+  .ask legend { float: left; font-size: 1.35rem; font-weight: 600; margin-right: 8px; padding: 0; }
+  .ask label, .state label { cursor: pointer; }
+  .ask input, .state input { position: absolute; opacity: 0; }
+  .ask span { display: block; background: var(--paper); padding: 13px 20px 9px; border-radius: 8px; font-weight: 600; }
+  .ask input:checked + span { background: var(--sign); color: #fff; }
+  .ask input:focus-visible + span, .state input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  li { background: var(--paper); border-radius: 12px; padding: 22px 18px 16px; display: grid; gap: 12px; align-content: start; border-top: 10px solid var(--rule); }
+  li.out { background: transparent; }
+  li.out .fig { opacity: .35; }
+  li.win { border-top-color: var(--teal); }
+  .fig { width: 84px; }
+  b { font-size: 1.5rem; font-stretch: 84%; line-height: 1; }
+  .state { display: flex; background: var(--floor); border-radius: 8px; padding: 3px; }
+  .state label { flex: 1; }
+  .state span { display: grid; place-items: center; min-height: 40px; padding: 3px 4px 0; border-radius: 6px; font-size: 1rem; white-space: nowrap; font-stretch: 86%; }
+  .state input:checked + span { background: var(--sign); color: #fff; }
+  .out .state { background: var(--paper); }
+  .load { display: grid; gap: 2px; font-size: 1rem; }
+  .load output { font-weight: 680; font-size: 1.3rem; }
+  input[type=range] { width: 100%; accent-color: var(--teal); height: 28px; margin: 0; }
+  .knows { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 1rem; line-height: 1.25; cursor: pointer; }
+  .knows input { width: 22px; height: 22px; flex: none; accent-color: var(--teal); margin: 0; }
+  .why { font-weight: 600; line-height: 1.25; color: var(--soft); min-height: 2.5em; border-top: 2px solid var(--rule); padding-top: 12px; }
+  .win .why { color: var(--teal-ink); }
+  .result { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 620; font-stretch: 86%; line-height: 1.2; margin-top: 26px; min-height: 2.4em; }
+  @media (max-width: 1000px) { ul { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 620px) {
+    ul { grid-template-columns: 1fr; }
+    li { grid-template-columns: 62px 1fr; column-gap: 16px; padding: 16px; }
+    .fig { grid-row: 1 / 3; width: 62px; }
+    li > :not(.fig):not(b):not(.state) { grid-column: 1 / -1; }
+    .why { min-height: 0; }
+    .result { position: sticky; bottom: 0; background: var(--floor); padding: 12px 0; margin-top: 10px; }
+    .ask legend { float: none; width: 100%; }
+  }
+</style>

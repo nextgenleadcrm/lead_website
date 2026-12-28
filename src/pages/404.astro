@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
+import { deadEndScene } from '../lib/scenes';
+---
+<Base title="Page not found" description="This page does not exist.">
+  <Opening title="This corridor ends here" scene={deadEndScene()}>
+    The page you followed is not on our plan. The front door is one click away, and the directory below lists every room.
+    <a slot="actions" class="btn" href="/">Go to the front door</a>
+  </Opening>
+</Base>

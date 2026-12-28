@@ -1,0 +1,84 @@
+/* Lead Desk website. The look is wayfinding in a building: painted floor lines, overhead signs, clean vinyl (docs/plans/39-website.md). */
+:root {
+  --floor: #eef3f2;
+  --paper: #ffffff;
+  --sign: #07343a;
+  --sign-2: #0d454c;
+  --ink: #0b2c31;
+  --soft: #46626a;
+  --rule: #cddbd8;
+  --teal: #0f8b80;
+  --teal-ink: #0a6a62;
+  --marigold: #ffb81c;
+  --marigold-h: #ffc94f;
+  --rose: #e5476d;
+  --rose-ink: #b92a4e;
+  --blue: #2f6fed;
+  --blue-ink: #1f56c4;
+  --font: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --wrap: 1200px;
+  --side: clamp(20px, 5vw, 64px);
+  --gap: clamp(84px, 11vw, 150px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 110px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--floor); color: var(--ink); font: 400 1.125rem/1.55 var(--font); font-stretch: 100%; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--teal-ink); text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.on-sign :focus-visible, .on-sign:focus-visible { outline-color: var(--marigold); }
+
+h1, h2, .h2 { font-stretch: 80%; font-weight: 680; letter-spacing: -.012em; line-height: .98; text-wrap: balance; }
+h1 { font-size: clamp(2.9rem, 6.6vw, 5.75rem); }
+h2, .h2 { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
+h3 { font-size: 1.5rem; font-stretch: 88%; font-weight: 640; line-height: 1.15; text-wrap: balance; }
+p { text-wrap: pretty; }
+.lead { font-size: clamp(1.2rem, 1.7vw, 1.4rem); line-height: 1.45; color: var(--soft); max-width: 34em; }
+.on-sign { color: #fff; }
+.on-sign .lead { color: #b9d3d1; }
+.narrow { font-stretch: 78%; }
+.small { font-size: 1rem; color: var(--soft); }
+
+.wrap { width: min(var(--wrap), 100% - 2 * var(--side)); margin-inline: auto; position: relative; z-index: 2; }
+.band { padding-block: var(--gap); }
+.on-sign.band { background: var(--sign); }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--marigold); color: var(--ink); padding: 12px 18px; border-radius: 6px; }
+.skip:focus { top: 12px; }
+
+/* Buttons look like the plates on a door */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 6px 24px 4px; border-radius: 8px; border: 2px solid transparent; font-weight: 620; font-size: 1.125rem; line-height: 1.2; text-decoration: none; text-align: center; background: var(--marigold); color: var(--ink); transition: background-color .15s; }
+.btn:hover { background: var(--marigold-h); }
+.btn.plain { background: transparent; border-color: currentColor; }
+.on-sign .btn.plain { color: #fff; }
+.btn.plain:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Scenes */
+.scene { width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+.scene text { font-stretch: 78%; }
+
+/* A picture of the app, in a monitor */
+.monitor { background: var(--sign); border-radius: 14px; padding: 12px; }
+.monitor img { width: 100%; height: auto; border-radius: 5px; }
+.handset { background: var(--sign); border-radius: 34px; padding: 10px; width: min(100%, 300px); }
+.handset img { width: 100%; height: auto; border-radius: 25px; }
+
+/* Lists of facts: a short painted line, then the fact */
+.facts { display: grid; gap: 14px; }
+.facts li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; }
+.facts li::before { content: ""; height: 6px; border-radius: 3px; margin-top: .62em; background: var(--line, var(--teal)); }
+
+@view-transition { navigation: auto; }
+.sign { view-transition-name: sign; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

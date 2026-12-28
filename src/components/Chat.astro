@@ -1,0 +1,19 @@
+---
+// A chat bubble as the customer sees it. `gloss` is the English of a message in another language.
+interface Props { from: 'customer' | 'team'; text: string; gloss?: string; lang?: string; time?: string; buttons?: string[] }
+const { from, text, gloss, lang, time, buttons = [] } = Astro.props;
+---
+<div class:list={['msg', from]}>
+  <p lang={lang}>{text}</p>
+  {gloss && <p class="gloss">{gloss}</p>}
+  {time && <time>{time}</time>}
+  {buttons.map((b) => <span class="tap" lang={lang}>{b}</span>)}
+</div>
+<style>
+  .msg { max-width: 86%; background: #fff; color: #10272b; border-radius: 12px 12px 12px 3px; padding: 9px 13px 6px; font-size: 1.0625rem; line-height: 1.38; justify-self: start; }
+  /* On the customer's phone, their own messages are on the right */
+  .customer { background: #d5f3e3; border-radius: 12px 12px 3px 12px; justify-self: end; }
+  .gloss { color: #4a656b; font-size: .94rem; line-height: 1.3; margin-top: 2px; }
+  time { display: block; text-align: right; font-size: .82rem; color: #48626b; line-height: 1.3; }
+  .tap { display: block; text-align: center; border-top: 1px solid #d5e0de; margin: 6px -13px 0; padding: 8px 6px 3px; color: #1f56c4; font-weight: 560; }
+</style>

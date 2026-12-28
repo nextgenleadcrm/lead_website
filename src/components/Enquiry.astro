@@ -1,0 +1,95 @@
+---
+// One enquiry from hello to a sale. On a wide window a phone stays in place and fills up as the steps pass.
+import Chat from './Chat.astro';
+const steps = [
+  { time: '10:02', title: 'Sunita writes the way she talks', text: 'She uses WhatsApp and the number on your shop board. There is nothing to install and no menu to learn.',
+    chat: [{ from: 'customer', text: 'नमस्ते, घर के लिए फ़र्नीचर देखना है।', gloss: 'Hello, I am looking for furniture for my home.', lang: 'hi', time: '10:02' }] },
+  { time: '10:02', title: 'Your own questions, answered with a tap', text: 'A flow you draw yourself asks only what your team needs to know. It works in the customer’s language.',
+    chat: [{ from: 'team', text: 'आप क्या देख रहे हैं?', gloss: 'What are you looking for?', lang: 'hi', time: '10:02', buttons: ['सोफ़ा', 'बेड', 'अलमारी'] }, { from: 'customer', text: 'सोफ़ा', gloss: 'Sofa', lang: 'hi', time: '10:03' }] },
+  { time: '10:03', title: 'Rahul gets the lead, and the clock starts', text: 'Rahul answers this number, is on shift and has the fewest open leads. The language and the product come along, so nobody asks twice.', chat: [],
+    card: { title: 'New lead: Sunita Pawar', sub: 'Sofa, Hindi', tag: '4:59 to reply', tone: 'rose' } },
+  { time: '10:05', title: 'A person replies', text: 'Rahul sees what Sunita chose and answers with the price.',
+    chat: [{ from: 'team', text: 'नमस्ते सुनीता जी, 3 सीटर सोफ़ा ₹24,500 का है, डिलीवरी के साथ।', gloss: 'Hello Sunita, the three-seater is ₹24,500 with delivery.', lang: 'hi', time: '10:05' }, { from: 'customer', text: 'सोचकर बताती हूँ', gloss: 'Let me think about it', lang: 'hi', time: '10:06' }] },
+  { time: '10:07', title: 'The promise gets a date', text: 'Rahul sets a follow-up. It waits in Tasks and turns red if the day passes.', chat: [],
+    card: { title: 'Follow up: Sunita Pawar', sub: 'Sofa, three-seater', tag: 'Thursday, 11:00', tone: 'marigold' } },
+  { time: 'Thursday, 11:00', title: 'One message brings Sunita back', text: 'After 24 hours WhatsApp allows only an approved message. Rahul picks one, and the chat goes on. The order is saved on the lead.',
+    chat: [{ from: 'team', text: 'नमस्ते सुनीता जी, क्या आप अब भी सोफ़ा देख रही हैं?', gloss: 'Hello Sunita, are you still looking for a sofa?', lang: 'hi', time: '11:00', buttons: ['हाँ', 'अभी नहीं'] }, { from: 'customer', text: 'हाँ, भेज दीजिए', gloss: 'Yes, please send it', lang: 'hi', time: '11:04' }],
+    card: { title: 'Sofa, three-seater, grey', sub: '1 piece, to Thane West', tag: 'Converted', tone: 'teal' } },
+] as const;
+---
+<div class="story" id="enquiry">
+  <div class="holder">
+    <div class="phone" aria-hidden="true">
+      <div class="bar"><b>Lake Road Home</b><span>Sales</span></div>
+      <div class="chat">{steps.map((s, i) => s.chat.map((m) => <div class="slot" data-from={i}><Chat {...m} buttons={'buttons' in m ? [...m.buttons] : []} /></div>))}</div>
+    </div>
+  </div>
+  <ol>
+    {steps.map((s, i) => (
+      <li data-step={i}>
+        <time>{s.time}</time>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+        <div class="inline">{s.chat.map((m) => <Chat {...m} buttons={'buttons' in m ? [...m.buttons] : []} />)}</div>
+        {'card' in s && <div class:list={['alert', s.card.tone]}><b>{s.card.title}</b><span>{s.card.sub}</span><em>{s.card.tag}</em></div>}
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  const story = document.getElementById('enquiry')!;
+  const chat = story.querySelector<HTMLElement>('.chat')!;
+  const slots = [...story.querySelectorAll<HTMLElement>('.slot')];
+  const items = [...story.querySelectorAll<HTMLElement>('[data-step]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = -1;
+  function show(step: number) {
+    if (step === current) return;
+    current = step;
+    items.forEach((li, i) => li.classList.toggle('on', i === step));
+    slots.forEach((s) => s.classList.toggle('on', +s.dataset.from! <= step));
+    chat.scrollTo({ top: chat.scrollHeight, behavior: still ? 'auto' : 'smooth' });
+  }
+  const pick = () => {
+    const line = innerHeight * 0.58;
+    let step = 0;
+    items.forEach((li, i) => { if (li.getBoundingClientRect().top < line) step = i; });
+    show(step);
+  };
+  story.classList.add('live-story');
+  addEventListener('scroll', pick, { passive: true });
+  pick();
+</script>
+<style>
+  .story { display: grid; grid-template-columns: 1.1fr minmax(300px, 380px); gap: 40px clamp(40px, 8vw, 120px); }
+  .holder { order: 2; }
+  .phone { position: sticky; top: 104px; background: var(--sign); border-radius: 40px; padding: 11px; }
+  .bar { background: #0a5f58; color: #fff; padding: 20px 20px 10px; border-radius: 30px 30px 0 0; display: grid; line-height: 1.25; }
+  .bar span { font-size: 1rem; color: #c6e6e1; }
+  .chat { height: min(540px, 100vh - 270px); overflow: hidden; background: #dfe9e6; border-radius: 0 0 30px 30px; padding: 14px 12px 18px; display: flex; flex-direction: column; }
+  .slot { display: grid; flex: none; margin-top: 9px; }
+  .slot:first-child { margin-top: auto; }
+  :global(.live-story) .slot:not(.on) { display: none; }
+  :global(.live-story) .slot.on { animation: pop .3s cubic-bezier(.2, .8, .3, 1.15); transform-origin: bottom; }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } }
+  ol { display: grid; }
+  li { padding: 34px 0 34px 34px; border-left: 9px solid var(--rule); min-height: 220px; transition: border-color .25s; }
+  li p { color: var(--soft); max-width: 34em; margin-top: 8px; }
+  li time { font-weight: 600; color: var(--teal-ink); }
+  li h3 { font-size: 1.85rem; margin-top: 2px; }
+  :global(.live-story) li.on { border-left-color: var(--teal); }
+  .inline { display: none; }
+  .alert { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; background: var(--paper); border-radius: 10px; padding: 14px 18px 11px; margin-top: 18px; max-width: 420px; line-height: 1.3; }
+  .alert span { grid-row: 2; color: var(--soft); }
+  .alert em { font-style: normal; grid-row: 1 / 3; align-self: center; background: #fbe4ea; color: var(--rose-ink); font-weight: 620; border-radius: 6px; padding: 7px 11px 4px; }
+  .alert.marigold em { background: #fff0cc; color: #6b4a00; }
+  .alert.teal em { background: #d8f0eb; color: var(--teal-ink); }
+  @media (max-width: 900px) {
+    .story { grid-template-columns: 1fr; }
+    .holder { display: none; }
+    li { min-height: 0; padding: 0 0 38px 22px; border-left-color: var(--teal); border-left-width: 6px; }
+    li h3 { font-size: 1.6rem; }
+    .inline { display: grid; gap: 8px; background: #dfe9e6; border-radius: 12px; padding: 12px; margin-top: 16px; }
+    .inline:empty { display: none; }
+  }
+</style>

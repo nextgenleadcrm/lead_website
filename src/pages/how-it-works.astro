@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Opening from '../components/Opening.astro';
+import WhoGets from '../components/WhoGets.astro';
+import { teamScene } from '../lib/scenes';
+import queue from '../assets/shots/queue.png';
+const what = [
+  ['The customer comes back within 30 days', 'The lead goes to the person who helped them last time, if that person is free.', 'teal'],
+  ['Nobody replies in five minutes', 'It moves to the next person on the team. After two moves it stays where it is and a manager gets an alert.', 'rose'],
+  ['The customer already named a product or a language', 'People who know that product and speak that language come first. In a clinic, those who work with the chosen doctor do.', 'blue'],
+  ['A customer calls and nobody can pick up', 'The missed call becomes a task to call back. It has its own clock.', 'rose'],
+  ['It is after closing time', 'The customer hears when you open again. The lead waits, and is given out in the morning.', 'marigold'],
+  ['A manager knows better', 'A manager can give any lead to anyone, with a note. The old and the new owner both see it.', 'teal'],
+];
+const setup = [
+  ['Branch', 'Its name and address, as customers will read it.'], ['Hours', 'When you are open, for each day of the week.'],
+  ['WhatsApp', 'Connect your number with your Meta account.'], ['Templates', 'The messages WhatsApp must approve, such as a reminder.'],
+  ['Team', 'Add the people who reply to customers.'], ['Shifts and numbers', 'Who works when, and who answers which number.'],
+  ['Doctors', 'For clinics: their departments, days and visit times.'], ['First reply', 'The questions a new customer is asked.'], ['Try it', 'Write to your own number and watch the lead arrive.'],
+];
+---
+<Base title="How it works" description="See how Lead Desk chooses who answers each customer: the team of the number, who is on shift, who is least busy, and what happens after five minutes without a reply.">
+  <Opening title="Who gets the message, and why" scene={teamScene()}>
+    Every number has its own team. A new message goes to the person on that team who is on shift and has the fewest open leads. Nobody has to share them out.
+  </Opening>
+
+  <section class="band try"><div class="wrap">
+    <h2>Change the team and see who gets it</h2>
+    <WhoGets />
+  </div></section>
+
+  <section class="band"><div class="wrap split">
+    <div>
+      <h2>When everyone is busy</h2>
+      <p class="lead">The lead goes to the queue and keeps its place. As soon as someone on that team is free, it is theirs.</p>
+      <ul class="facts">
+        <li>The one who has waited longest goes first.</li>
+        <li>At a clinic, a possible emergency goes to the front.</li>
+        <li>After ten minutes in the queue, a manager gets an alert.</li>
+        <li>Nobody is given more than their limit, for open leads or for new leads in an hour.</li>
+      </ul>
+    </div>
+    <div class="monitor"><Image src={queue} alt="The Queue page of Lead Desk with waiting leads, example data" widths={[600, 1000, 1600]} sizes="(max-width: 900px) 92vw, 640px" /></div>
+  </div></section>
+
+  <section class="band on-sign"><div class="wrap">
+    <h2>And what if…</h2>
+    <dl>{what.map(([q, a, c]) => <div style={`--c:var(--${c})`}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>Nine steps to set it up</h2>
+    <p class="lead under">The app walks your administrator through them in this order and ticks off what is done.</p>
+    <ol>{setup.map(([t, s]) => <li><h3>{t}</h3><p>{s}</p></li>)}</ol>
+  </div></section>
+</Base>
+<style>
+  .try { padding-top: 40px; }
+  .try h2 { margin-bottom: 34px; }
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px 72px; align-items: center; }
+  .split .lead { margin: 20px 0 26px; }
+  .under { margin-top: 18px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 72px; margin-top: 52px; }
+  dl div { border-left: 9px solid var(--c); padding: 2px 0 0 24px; }
+  dt { font-size: 1.6rem; font-weight: 640; font-stretch: 84%; line-height: 1.15; }
+  dd { color: #b9d3d1; margin-top: 8px; max-width: 32em; }
+  ol { counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 52px; }
+  ol li { counter-increment: n; position: relative; padding: 34px 0 30px; border-top: 9px solid var(--marigold); display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto 1fr; }
+  ol li::before { content: counter(n); font-size: 2.9rem; font-weight: 700; font-stretch: 75%; line-height: .85; grid-row: 1 / 3; }
+  ol p { color: var(--soft); margin-top: 4px; }
+  @media (min-width: 901px) { ol { column-gap: 0; } ol li { padding-right: 40px; } }
+  @media (max-width: 900px) {
+    .split, dl { grid-template-columns: minmax(0, 1fr); }
+    dl { gap: 30px; }
+    ol { grid-template-columns: 1fr; border-left: 9px solid var(--marigold); padding-left: 20px; }
+    ol li { border: 0; padding: 14px 0; }
+  }
+</style>

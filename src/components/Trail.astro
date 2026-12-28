@@ -1,0 +1,59 @@
+---
+// One painted line runs down the home page, from the live floor to the Book a demo desk, and is drawn as the visitor scrolls.
+// Every element with data-turn is a place where it may cross to the other side. It is a picture only.
+---
+<svg id="trail" aria-hidden="true"><path fill="none" stroke="#ffb81c" stroke-linejoin="round" stroke-linecap="round" /></svg>
+<script>
+  const svg = document.getElementById('trail') as unknown as SVGSVGElement;
+  const path = svg.querySelector('path')!;
+  const host = svg.parentElement!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let total = 0, table: [number, number][] = [];
+
+  function build() {
+    const box = host.getBoundingClientRect(), W = host.clientWidth, H = host.offsetHeight;
+    const wrap = host.querySelector('.wrap')!.getBoundingClientRect();
+    const wide = W >= 1000, margin = wrap.left;
+    // Only on the empty sides of the page: left and right of the text on a wide window, along the edge on a phone
+    const L = wide ? Math.max(18, margin * 0.5) : 9, R = W - L, r = wide ? 34 : 8;
+    const turns = [...host.querySelectorAll<HTMLElement>('[data-turn]')].map((e) => e.getBoundingClientRect().top - box.top);
+    const end = document.getElementById('end')!.getBoundingClientRect();
+    const endY = end.top - box.top + end.height / 2;
+    let x = L, y = turns[0], d = wide ? `M${W * 0.62} ${y}H${L + r}Q${L} ${y} ${L} ${y + r}` : `M${L} ${y}`;
+    if (wide) for (const t of turns.slice(1)) {
+      const to = x === L ? R : L, s = to > x ? 1 : -1;
+      d += `V${t - r}Q${x} ${t} ${x + s * r} ${t}H${to - s * r}Q${to} ${t} ${to} ${t + r}`;
+      x = to;
+    }
+    const s = x === L ? 1 : -1, edge = x === L ? end.left : end.right;
+    d += `V${endY - r}Q${x} ${endY} ${x + s * r} ${endY}H${edge + s * 6}`;
+    svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H));
+    path.setAttribute('d', d); path.setAttribute('stroke-width', wide ? '13' : '6');
+    total = path.getTotalLength();
+    table = Array.from({ length: 241 }, (_, i) => { const at = (total * i) / 240; return [at, path.getPointAtLength(at).y]; });
+    path.style.strokeDasharray = String(total);
+    draw();
+  }
+  function draw() {
+    if (still) { path.style.strokeDashoffset = '0'; return; }
+    const seen = innerHeight * 0.72 - host.getBoundingClientRect().top;
+    // A crossing lies at one height, so let it unroll over a stretch of scrolling
+    let i = table.findIndex(([, y]) => y > seen);
+    if (i < 0) i = table.length - 1;
+    const [a, ya] = table[Math.max(0, i - 1)], [b, yb] = table[i];
+    aim = i ? a + (b - a) * Math.min(1, Math.max(0, yb > ya ? (seen - ya) / (yb - ya) : 1)) : 0;
+    if (!running) { running = true; requestAnimationFrame(ease); }
+  }
+  let aim = 0, now = 0, running = false;
+  function ease() {
+    now += (aim - now) * 0.12;
+    if (Math.abs(aim - now) < 0.5) { now = aim; running = false; } else requestAnimationFrame(ease);
+    path.style.strokeDashoffset = String(total - now);
+  }
+  addEventListener('scroll', draw, { passive: true });
+  new ResizeObserver(build).observe(host);
+  document.fonts.ready.then(build);
+</script>
+<style>
+  svg { overflow: visible; position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; max-width: none; }
+</style>

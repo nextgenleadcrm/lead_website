@@ -1,0 +1,54 @@
+---
+// The end of every page is the directory board of a lobby.
+import { PAGES, SITE } from '../lib/site';
+import { LINE } from '../lib/iso';
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const demo = here === '/demo';
+---
+<footer class="on-sign">
+  <div class="wrap">
+    {!demo && <div class="desk" id="end">
+      <h2>See it with your own numbers</h2>
+      <div>
+        <p>In 30 minutes we show you Lead Desk with your numbers, your team and the questions your customers ask.</p>
+        <a class="btn" href="/demo">Book a demo</a>
+      </div>
+    </div>}
+    <nav class="board" aria-label="Directory">
+      {PAGES.map((p) => (
+        <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>
+          <strong>{p.name}</strong><span>{p.says}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="foot">
+      <p>Lead Desk is made and run by {SITE.company}. <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p><a href={`${SITE.app}/privacy`}>Privacy policy</a> <a href={`${SITE.app}/terms`}>Terms of use</a> <a href={SITE.app}>Sign in</a></p>
+      <p class="legal">WhatsApp and Meta are trademarks of Meta Platforms, Inc. Lead Desk uses the WhatsApp Business Platform and is not made or endorsed by Meta. Names, numbers and messages on this site are examples.</p>
+    </div>
+  </div>
+</footer>
+<style>
+  footer { background: var(--sign); padding-block: clamp(56px, 8vw, 100px) 40px; }
+  .desk { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px 64px; align-items: end; background: var(--marigold); color: var(--ink); border-radius: 16px; padding: clamp(28px, 5vw, 60px); margin-bottom: clamp(48px, 7vw, 84px); }
+  .desk p { font-size: 1.25rem; line-height: 1.45; margin-bottom: 22px; }
+  .desk .btn { background: var(--sign); color: #fff; }
+  .desk .btn:hover { background: var(--sign-2); }
+  .board { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
+  .board a { display: grid; grid-template-columns: 44px minmax(8.5em, .8fr) 1fr; align-items: center; gap: 16px; min-height: 68px; color: #fff; text-decoration: none; border-bottom: 1px solid #22555b; }
+  .board a::before { content: ""; height: 10px; border-radius: 5px; background: var(--c); transform-origin: left; transition: transform .25s; }
+  .board a:hover::before, .board a[aria-current]::before { transform: scaleX(1.25); }
+  .board strong { font-size: 1.4rem; font-stretch: 82%; font-weight: 640; padding-top: 4px; }
+  .board span { color: #b9d3d1; font-size: 1.0625rem; line-height: 1.3; }
+  .foot { margin-top: 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; font-size: 1rem; color: #b9d3d1; }
+  .foot a { color: #fff; display: inline-block; padding-block: 6px; }
+  .foot p:nth-child(2) a { margin-left: 18px; }
+  .foot p:nth-child(2) a:first-child { margin-left: 0; }
+  .legal { flex-basis: 100%; font-size: .94rem; max-width: 80ch; }
+  @media (max-width: 860px) {
+    .desk, .board { grid-template-columns: 1fr; }
+    .board a { grid-template-columns: 32px 1fr; padding-block: 12px; row-gap: 0; }
+    .board span { grid-column: 2; }
+    .board a::before { grid-row: 1 / 3; align-self: center; }
+  }
+</style>
