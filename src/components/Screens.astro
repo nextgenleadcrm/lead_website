@@ -48,5 +48,7 @@ const tabs = [
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected=true] { border-bottom-color: var(--teal); color: var(--ink); }
   [role=tabpanel] > p { font-size: 1.25rem; margin: 26px 0 20px; min-height: 1.5em; }
+  /* The screenshot is kept whole on a laptop screen: it is as tall as the screen allows */
+  .monitor img { width: auto; max-width: 100%; max-height: min(48svh, 560px); margin-inline: auto; }
   @media (max-width: 700px) { .tabs button { padding-inline: 14px; font-size: 1.15rem; } .monitor { padding: 6px; border-radius: 9px; } [role=tabpanel] > p { min-height: 3em; } }
 </style>

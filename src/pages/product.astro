@@ -70,7 +70,10 @@ const parts = [
   .facts { margin: 22px 0 32px; max-width: 42em; }
   .second { margin-top: 20px; }
   .crop :global(img) { aspect-ratio: 2.9; object-fit: cover; object-position: top; }
-  .flow { width: 100%; height: auto; background: #dbe7e4; border-radius: 14px; }
+  /* A whole screenshot is kept as tall as a laptop screen allows, so the part fits on one screen */
+  .monitor:not(.crop) :global(img) { width: auto; max-width: 100%; max-height: min(46svh, 520px); margin-inline: auto; }
+  /* The flow drawing is as tall as a laptop screen allows, so the part fits on one screen */
+  .flow { width: auto; max-width: 100%; height: min(44svh, 400px); aspect-ratio: 880 / 400; margin-inline: auto; display: block; background: #dbe7e4; border-radius: 14px; }
   .talk { background: #dbe7e4; border-radius: 14px; padding: 34px clamp(16px, 6vw, 90px); display: grid; gap: 12px; }
   .talk :global(.msg) { max-width: 420px; }
   @media (max-width: 1000px) {

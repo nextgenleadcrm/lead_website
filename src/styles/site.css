@@ -47,7 +47,7 @@ p { text-wrap: pretty; }
 .small { font-size: 1rem; color: var(--soft); }
 
 .wrap { width: min(var(--wrap), 100% - 2 * var(--side)); margin-inline: auto; position: relative; z-index: 2; }
-.band { padding-block: var(--gap); }
+.band { padding-block: clamp(36px, 6svh, var(--gap)); }
 .on-sign.band { background: var(--sign); }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 50; background: var(--marigold); color: var(--ink); padding: 12px 18px; border-radius: 6px; }
 .skip:focus { top: 12px; }

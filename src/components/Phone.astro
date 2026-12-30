@@ -19,7 +19,7 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
   <div class="floor">
     <div class="side">
       <p class="things"><b>Things to try</b><span data-count></span></p>
-      <ol class="stops">{STOPS.map((x) => <li hidden={x.role !== 'rep'}><button type="button" data-stop={x.id}><span class="mark" aria-hidden="true"></span><span>{x.name}<span class="hide"></span></span></button></li>)}</ol>
+      <ol class="stops">{STOPS.map((x) => <li hidden={x.role !== 'rep'}><button type="button" data-stop={x.id}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true"></span><span>{x.name}<span class="hide"></span></span></button></li>)}</ol>
     </div>
     <div class="big-phone"><div class="ph" data-app role="region" aria-label="Working copy of the Lead Desk app" tabindex="-1" set:html={appView(s)} /></div>
     <div class="said" aria-live="polite"><h3 data-h>{s.say.h}</h3><p data-p>{s.say.p}</p><div class="acts"><button type="button" class="btn" data-next hidden>Next<span></span></button><button type="button" class="btn" data-clinic hidden>Switch to the clinic</button><button type="button" class="btn plain see" data-see hidden></button></div></div>
@@ -59,6 +59,13 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
   .stops button:hover > span:last-child { text-decoration: underline; text-underline-offset: .2em; }
   .mark { width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 6px solid var(--rule); }
   .stops [aria-current=step] { font-weight: 640; }
+  /* An arrow points at the stop to tap next, in the page margin beside its yellow mark. It goes once a stop has been done. */
+  .nudge { display: none; position: absolute; left: -42px; top: 50%; width: 34px; height: 18px; margin-top: -9px; fill: none; stroke: var(--marigold); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .stops [aria-current=step] .nudge { display: block; }
+  .stops:has(.done) .nudge { display: none; }
+  @media (max-width: 1130px) { .nudge { display: none !important; } }
+  @media (prefers-reduced-motion: no-preference) { .stops [aria-current=step] .nudge { animation: nudge 1.6s ease-in-out infinite; } }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
   .stops [aria-current=step] .mark { border-color: var(--marigold); }
   .stops .done .mark { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5 5L20 6'/%3E%3C/svg%3E") center / 14px no-repeat; }
 

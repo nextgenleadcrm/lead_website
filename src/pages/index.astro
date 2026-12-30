@@ -46,7 +46,7 @@ import appLead from '../assets/shots/app-lead.png';
     </section>
 
     <section class="band after" data-turn>
-      <div class="wrap duo">
+      <div class="wrap">
         <div class="night on-sign">
           <div class="pic" set:html={nightScene()} />
           <div class="words">
@@ -55,6 +55,11 @@ import appLead from '../assets/shots/app-lead.png';
             <a class="btn plain" href="/ai-assistant">Meet the AI assistant</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="band" data-turn>
+      <div class="wrap">
         <div class="pocket">
           <div class="words">
             <h2>On the move, the same desk</h2>
@@ -87,7 +92,6 @@ import appLead from '../assets/shots/app-lead.png';
   .hero :global(.panel) { grid-column: 1 / -1; margin-top: 6px; }
   .journey { position: relative; margin-top: clamp(50px, 7vw, 96px); }
   .head { max-width: 13em; margin-bottom: clamp(36px, 5vw, 64px); }
-  .duo { display: grid; gap: clamp(56px, 8vw, 110px); }
   .night { background: var(--sign); border-radius: 16px; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px 56px; padding: 34px clamp(24px, 5vw, 64px) 34px 24px; }
   .words { display: grid; gap: 20px; justify-items: start; }
   .words p { font-size: 1.25rem; line-height: 1.45; }
@@ -96,7 +100,6 @@ import appLead from '../assets/shots/app-lead.png';
   .phones { display: flex; justify-content: center; gap: 22px; }
   .phones .handset { width: 270px; }
   .phones .handset + .handset { margin-top: 60px; margin-bottom: -60px; }
-  .after { padding-bottom: calc(var(--gap) + 60px); }
   @media (max-width: 1080px) {
     .hero { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
     .text { margin-right: 0; padding-bottom: 8px; }

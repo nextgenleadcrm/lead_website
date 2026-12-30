@@ -105,7 +105,9 @@ const langs = [['English', 'en'], ['हिंदी', 'hi'], ['मराठी',
   pick();
 </script>
 <style>
-  .who { padding: 34px 0 var(--gap); }
+  .who { padding: clamp(16px, 3svh, 34px) 0 clamp(36px, 6svh, var(--gap)); }
+  /* The street and the chat fit the screen beside the heading */
+  .who .pic :global(svg) { display: block; width: auto; max-width: 100%; height: min(34svh, 340px); margin-inline: auto; }
   .who .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; column-gap: 30px; }
   .intro { display: grid; gap: 24px; }
   h1 { font-size: clamp(2.7rem, 5.4vw, 4.7rem); }
@@ -118,7 +120,7 @@ const langs = [['English', 'en'], ['हिंदी', 'hi'], ['मराठी',
   .tabs button { flex: 1 0 auto; background: none; border: 0; border-bottom: 8px solid var(--rule); padding: 12px 14px 8px; font-size: 1.2rem; font-weight: 600; font-stretch: 86%; color: var(--soft); }
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected=true] { border-bottom-color: var(--c); color: var(--ink); }
-  .kind { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px 64px; align-items: center; margin-top: 30px; min-height: 270px; }
+  .kind { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px 64px; align-items: center; margin-top: 30px; min-height: min(270px, 30svh); }
   .kind[hidden] { display: none; }
   .chat { background: #dbe7e4; border-radius: 14px; padding: 26px clamp(14px, 3vw, 32px); display: grid; gap: 10px; }
   .signs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
