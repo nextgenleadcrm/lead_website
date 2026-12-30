@@ -48,6 +48,8 @@ try {
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
     await page.evaluateOnNewDocument((r) => { sessionStorage.setItem('lead.token', `mock-${r}`); }, role);
     await page.goto(base + url, { waitUntil: 'load' });
+    // Wait for the page's data: a picture taken during a loading skeleton shows empty rows
+    await page.waitForNetworkIdle({ idleTime: 700, timeout: 15000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     await wait(1300);
     await page.evaluate(() => { document.documentElement.dataset.theme = 'teal'; }); // the app sets the account's own theme first

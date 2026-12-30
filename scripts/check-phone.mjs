@@ -2,7 +2,7 @@
 // Needs npm run dev. node scripts/check-phone.mjs [folder for pictures]
 import puppeteer from 'puppeteer-core';
 import { CHROME } from './demo-api.mjs';
-const out = process.argv[2], url = 'http://localhost:5300/mobile-app';
+const out = process.argv[2], url = 'http://localhost:8124/mobile-app';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const problems = [];

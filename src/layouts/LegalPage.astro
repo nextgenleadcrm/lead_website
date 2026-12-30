@@ -1,0 +1,27 @@
+---
+// A plain text page for the privacy policy and the terms of use. Same header and footer as every page.
+import Base from './Base.astro';
+interface Props { title: string; description: string; updated: string }
+const { title, description, updated } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section class="band legal-band"><div class="wrap">
+    <article class="legal">
+      <p class="meta">Lead Desk · Last updated {updated}</p>
+      <h1>{title}</h1>
+      <slot />
+    </article>
+  </div></section>
+</Base>
+<style>
+  .legal-band { padding-top: clamp(96px, 12vw, 150px); }
+  .legal { max-width: 68ch; }
+  .meta { color: var(--soft); font-size: 1rem; }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 680; font-stretch: 86%; line-height: 1.05; margin: 10px 0 36px; }
+  .legal :global(h2) { font-size: 1.6rem; font-weight: 640; font-stretch: 86%; line-height: 1.15; margin: 40px 0 12px; }
+  .legal :global(p), .legal :global(li) { color: var(--ink); line-height: 1.6; font-size: 1.0625rem; }
+  .legal :global(p) { margin: 0 0 14px; }
+  .legal :global(ul) { margin: 0 0 14px; padding-left: 22px; list-style: disc; }
+  .legal :global(li) { margin-bottom: 10px; }
+  .legal :global(a) { color: var(--teal-ink); }
+</style>

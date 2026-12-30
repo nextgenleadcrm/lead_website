@@ -46,7 +46,7 @@ try {
   await Promise.all(Object.entries(SHOTS).map(async ([role, shots]) => {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
-    await page.setViewport({ width: 392, height: 812, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true });
+    await page.setViewport({ width: 392, height: 812, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
     // Nothing but this script's own server may be asked: never a dev stack or a live one
     await page.setRequestInterception(true);

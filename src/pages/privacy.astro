@@ -1,0 +1,53 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { SITE } from '../lib/site';
+---
+<LegalPage title="Privacy policy" updated="26 December 2026" description="What Lead Desk keeps about the people who contact a business, its staff and its phones, and how it is protected.">
+  <p>Lead Desk is the property of Knowva Systems, which develops and runs it. It routes the messages and calls that come to a business’s WhatsApp and phone numbers to the right member of its team. The business that holds the account decides how the information in Lead Desk is used. Lead Desk holds it on that business’s behalf.</p>
+
+  <h2>What we keep</h2>
+  <ul>
+    <li><b>People who contact the business:</b> name, phone number, the messages and call details they send or make, and any appointment or product details they give.</li>
+    <li><b>Staff who use Lead Desk:</b> name, email, phone number, profile photo if you add one, role, branches, sign-in times and the actions they take on leads.</li>
+    <li><b>Technical records:</b> failed sign-in attempts and error logs, used to keep the service safe and working.</li>
+  </ul>
+
+  <h2>Why we keep it</h2>
+  <p>To route each lead to a team member, to answer messages on time, to book and remind appointments, and to report on how the team is doing.</p>
+
+  <h2>Who can see it</h2>
+  <p>Only staff of the business, limited by their role and branch. Messages and calls are carried by WhatsApp (Meta) and Exotel only as far as needed to send and receive them. If the automated assistant is on, an AI provider also processes messages, as described below.</p>
+
+  <h2>Automated assistant (AI)</h2>
+  <p>If the business turns it on, an automated assistant helps to answer WhatsApp messages. It writes drafts for staff, or answers some messages on its own, for example when no team member is available. When it answers on its own, its first reply says that it is automated. You can ask for a person at any time.</p>
+  <p>To write an answer, recent messages from your chat, including any health details you wrote, are sent to an AI provider used by the business and are processed in India. We take out your saved name and phone number first. Other names or numbers written in the messages may still be sent. Photos, documents and voice notes are not sent. The assistant is not a person and does not give medical advice.</p>
+
+  <h2>The mobile app</h2>
+  <p>The Lead Desk phone app is for the staff of a business; customers do not use it. It shows the same information as the website. In addition:</p>
+  <ul>
+    <li><b>About your phone:</b> we keep its model name, whether it runs Android or iOS, the app version, and when you signed in and last used it. A sign-in ends when you sign out or after 30 days without use, and its record is deleted about 30 days later.</li>
+    <li><b>Alerts:</b> if you turn them on, we keep an address that reaches your phone, and send each alert through Expo’s push service and then Google (Android) or Apple (iPhone). The words of an alert are fixed and never include a customer’s name, number or message. It also carries reference numbers so that the app opens the right page. Signing out removes the address.</li>
+    <li><b>On your phone:</b> the app keeps your sign-in key in the phone’s protected storage, your language, the email or phone number you last signed in with, and when you last left the app. It does not save customers’ details, except the photos, documents and voice notes you open, which it removes when you sign out or the next time it starts. A file you open or share in another app is then handled by that app.</li>
+    <li><b>What it uses:</b> notifications, for alerts; a photo you pick yourself, for your profile; and your phone’s screen lock, fingerprint or face to unlock the app, which your phone checks and never sends to us. It does not use the camera, microphone, location or contacts.</li>
+    <li><b>Protection:</b> after a time away, the app asks for your phone’s screen lock, or your password if the phone has none. On Android, screenshots are blocked while you are signed in.</li>
+  </ul>
+  <p>The app shows no advertising and has no analytics or tracking tools.</p>
+
+  <h2>The website</h2>
+  <p>The Lead Desk website counts visits with two services. Google Tag Manager loads Google Analytics, which records which pages are opened, how long people stay, and the country and kind of device, and it sets cookies to tell visits apart. Cloudflare Web Analytics records the same kind of information without cookies. Neither is used to show advertising. Neither receives a name, a phone number or anything typed into the site. The Chat with us button opens WhatsApp only when a visitor taps it.</p>
+
+  <h2>How it is protected</h2>
+  <p>Passwords are stored only in protected form and are never shown back. Access depends on role. Secrets for connected services are encrypted. Sessions end after a period without activity. The website and the app send data to the service over an encrypted connection.</p>
+
+  <h2>How long we keep it</h2>
+  <p>For as long as the business needs it, under its own retention rules. Records that are no longer needed are removed or made anonymous.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask the business that contacted you to see, correct or delete your information. Staff can ask their administrator.</p>
+
+  <h2>Changes</h2>
+  <p>We may update this policy. The date at the top shows when it last changed.</p>
+
+  <h2>Contact</h2>
+  <p>For questions about this policy, write to Knowva Systems at <a href={`mailto:${SITE.privacyEmail}`}>{SITE.privacyEmail}</a>. About your own information, ask the business that contacted you.</p>
+</LegalPage>

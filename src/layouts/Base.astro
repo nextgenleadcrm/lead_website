@@ -4,6 +4,8 @@ import '@fontsource-variable/anek-devanagari/standard.css';
 import '../styles/site.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ChatFloat from '../components/ChatFloat.astro';
+import Analytics from '../components/Analytics.astro';
 interface Props { title: string; description: string; bare?: boolean }
 const { title, description } = Astro.props;
 const full = title.includes('Lead Desk') ? title : `${title} | Lead Desk`;
@@ -26,11 +28,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL('/link-preview.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <Analytics />
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
     <Header />
     <main id="main"><slot /></main>
     <Footer />
+    <ChatFloat />
   </body>
 </html>

@@ -1,0 +1,30 @@
+---
+// Visit counts. Each one is added only when its ID is set in SITE.analytics; with all empty this renders nothing
+// and the site loads nothing from these services. Google Tag Manager loads the tags set up in its container.
+import { SITE } from '../lib/site';
+const { googleTagManagerId, googleId, cloudflareToken } = SITE.analytics;
+---
+{googleTagManagerId && (
+  <>
+    <script is:inline define:vars={{ googleTagManagerId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag('js', new Date());
+    </script>
+    <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${googleTagManagerId}`}></script>
+  </>
+)}
+{googleId && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${googleId}`}></script>
+    <script is:inline define:vars={{ googleId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', googleId);
+    </script>
+  </>
+)}
+{cloudflareToken && (
+  <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cloudflareToken })}></script>
+)}

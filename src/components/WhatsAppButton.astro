@@ -1,0 +1,20 @@
+---
+// "Chat with us": opens a WhatsApp chat with the business number (wa.me). Shown only when SITE.whatsapp is set.
+// Plain link: nothing is loaded from WhatsApp until the visitor taps it, and the site sets no cookie.
+import { SITE } from '../lib/site';
+import WhatsAppMark from './WhatsAppMark.astro';
+interface Props { class?: string }
+const { class: extra = '' } = Astro.props;
+---
+{SITE.whatsapp && (
+  <a class:list={['btn', 'chat', extra]} href={`https://wa.me/${SITE.whatsapp}`}>
+    <WhatsAppMark />
+    <span>Chat with us</span>
+  </a>
+)}
+<style>
+  .chat { display: inline-flex; align-items: center; gap: 10px; background: var(--whatsapp); color: #fff; }
+  .chat:hover { background: var(--whatsapp-h); }
+  .chat :global(svg) { flex: none; }
+  .chat span { padding-top: 3px; }
+</style>

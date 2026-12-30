@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 756, deviceScaleFactor: 2 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await page.goto('http://localhost:5300/', { waitUntil: 'networkidle2' });
+  await page.goto('http://localhost:8124/', { waitUntil: 'networkidle2' });
   await page.addStyleTag({ content: '.live .panel, .hero .actions, .hero .kinds, .sign nav, .sign .btn, .signin { display: none !important }' });
   await page.evaluate(() => document.fonts.ready);
   const shot = await page.screenshot();

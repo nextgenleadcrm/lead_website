@@ -5,7 +5,7 @@ The public site for every business that gets enquiries: shops, clinics, institut
 
 ```bash
 npm install
-npm run dev        # http://localhost:5300
+npm run dev        # http://localhost:8124
 npm run build      # dist/: plain files for any web host
 npm run preview    # http://localhost:5301, the built site
 ```
@@ -13,6 +13,10 @@ npm run preview    # http://localhost:5301, the built site
 | To change | Go to |
 | --- | --- |
 | Address, email, WhatsApp number, the list of pages | `src/lib/site.ts` |
+| The "Chat with us" buttons (open WhatsApp to the number above; hidden while the number is empty): the fixed one at the bottom right of every page | `src/components/ChatFloat.astro`, placed in `Base.astro` |
+| The same button in the box above the footer | `src/components/WhatsAppButton.astro`, placed in `Footer.astro` |
+| The WhatsApp-style mark both buttons use | `src/components/WhatsAppMark.astro` |
+| Privacy policy and terms of use (`/privacy`, `/terms`): a copy of the app's text, change both when the wording changes | `src/pages/privacy.astro`, `src/pages/terms.astro`, layout `src/layouts/LegalPage.astro`; the source is `lead_webapp/src/i18n/en/legal.json` |
 | The kinds of business: their numbers, sample chat and facts | `src/lib/businesses.ts` |
 | Words | the page in `src/pages/`, or its component in `src/components/` |
 | Colours, type, buttons | `src/styles/site.css` |
@@ -44,6 +48,6 @@ They use the Chrome installed on this machine; set `CHROME_PATH` for another one
 
 ## Rules
 
-- No cookies, analytics or files from other sites. A tool that needs one also needs a change of `/security` and of the privacy policy.
+- No cookies, analytics or files from other sites. A tool that needs one also needs a change of `/security` and of the privacy policy. Exception, owner's request of 30 Dec 2026: Google Tag Manager (which loads Google Analytics) and Cloudflare Web Analytics, switched on by the IDs in `SITE.analytics` (`src/lib/site.ts`); a blank ID turns one off. Those two pages now describe them.
 - No prices, customer names, user counts or certificates that the owner has not confirmed.
 - Every page works with the keyboard, at 375 px wide, and with "reduce motion" on.

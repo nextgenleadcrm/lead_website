@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --port 5300",
+    "dev": "astro dev --port 8124",
     "build": "astro build",
     "test": "node --test src/lib/phone/model.test.ts",
     "check:phone": "node scripts/check-phone.mjs",

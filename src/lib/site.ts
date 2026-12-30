@@ -6,9 +6,18 @@ export const SITE = {
   company: 'Knowva Systems',
   email: 'hello@knowvasystems.com',
   privacyEmail: 'privacy@knowvasystems.com',
-  /** Digits with the country code, for a "Write on WhatsApp" button. Empty: the button is not shown. */
-  whatsapp: '',
+  /** Digits with the country code, for the "Chat with us" buttons (wa.me). Empty: the buttons are not shown. */
+  whatsapp: '917827201296',
   app: 'https://leadcrm.knowvasystems.com',
+  /** Visit counts. Empty: nothing is loaded from either service. Google Analytics 4 sets cookies; Cloudflare Web Analytics does not. */
+  analytics: {
+    /** Google Tag Manager container ID, e.g. GTM-XXXXXXX. Its tags (for example Google Analytics) are set in Google Tag Manager. */
+    googleTagManagerId: 'GTM-M6GFNW6Q',
+    /** Google Analytics 4 measurement ID, e.g. G-XXXXXXXXXX, when it is not run through Tag Manager. */
+    googleId: '',
+    /** Cloudflare Web Analytics token (the token from the site's beacon snippet). */
+    cloudflareToken: 'c5f62abdc50b42d2b29d84537b5869f7',
+  },
 } as const;
 
 import type { LineName } from './iso';
