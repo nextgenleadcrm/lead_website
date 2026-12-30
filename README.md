@@ -51,3 +51,7 @@ They use the Chrome installed on this machine; set `CHROME_PATH` for another one
 - No cookies, analytics or files from other sites. A tool that needs one also needs a change of `/security` and of the privacy policy. Exception, owner's request of 30 Dec 2026: Google Tag Manager (which loads Google Analytics) and Cloudflare Web Analytics, switched on by the IDs in `SITE.analytics` (`src/lib/site.ts`); a blank ID turns one off. Those two pages now describe them.
 - No prices, customer names, user counts or certificates that the owner has not confirmed.
 - Every page works with the keyboard, at 375 px wide, and with "reduce motion" on.
+
+## Publishing
+
+Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/pages.yml`). The custom domain is `public/CNAME`, which must match `SITE.url` in `src/lib/site.ts`. DNS: point the subdomain at GitHub Pages (a CNAME record to `nextgenleadcrm.github.io`), then turn on Enforce HTTPS under Settings → Pages.
