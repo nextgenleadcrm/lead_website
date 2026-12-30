@@ -15,14 +15,14 @@ const menu = PAGES.filter((p) => p.href !== '/security');
     <nav class="wide" aria-label="Main">
       {menu.map((p) => <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{p.name}</a>)}
     </nav>
-    <a class="signin" href={SITE.app}>Sign in</a>
+    <a class="signin" href={SITE.app} target="_blank" rel="noopener noreferrer">Sign in</a>
     <a class="btn demo" href="/demo">Book a demo</a>
     <details class="menu">
       <summary>Menu</summary>
       <nav aria-label="All pages">
         {PAGES.map((p) => <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{p.name}</a>)}
         <a href="/demo" style={`--c:${LINE.marigold}`}>Book a demo</a>
-        <a href={SITE.app} style="--c:#fff">Sign in</a>
+        <a href={SITE.app} target="_blank" rel="noopener noreferrer" style="--c:#fff">Sign in</a>
       </nav>
     </details>
   </div>

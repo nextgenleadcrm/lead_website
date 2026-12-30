@@ -123,15 +123,15 @@ export function play(root: HTMLElement): void {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && 'draft' in (e.target as HTMLElement).dataset) { e.preventDefault(); if (s.draft.trim()) tap('send'); else tap('box'); }
   });
 
-  const pickStop = (id: StopId) => {
+  const pickStop = (id: StopId, page = true) => {
     const role = STOPS.find((x) => x.id === id)!.role;
     if (role !== s.role) swap(role);
     again(s, id);
     const b = stops.querySelector<HTMLElement>(`[data-stop=${id}]`)!;
     const behavior = still ? 'auto' : 'smooth';
     stops.scrollTo({ left: b.offsetLeft - 20, behavior });
-    // Where the stops are above the demo phone, choosing one brings the phone into view
-    if (matchMedia('(max-width: 1130px)').matches) app.parentElement!.scrollIntoView({ block: 'start', behavior });
+    // Where the stops are above the demo phone, choosing one brings the phone into view (not while the reader scrolls)
+    if (page && matchMedia('(max-width: 1130px)').matches) app.parentElement!.scrollIntoView({ block: 'start', behavior });
   };
   stops.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-stop]'); if (b) pickStop(b.dataset.stop as StopId); });
   next.addEventListener('click', () => { pickStop(next.dataset.next as StopId); app.focus({ preventScroll: true }); });
@@ -153,6 +153,30 @@ export function play(root: HTMLElement): void {
     if (first && s.role === 'rep') again(s, first.id);
   }));
   see.addEventListener('click', () => small.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
+
+  // Scrolling down the page while the phone is in view goes to the next stop in "Things to try", one stop every 200 px.
+  // Stops already visited by scrolling are skipped, scrolling up does nothing, and the reader's own choice ends it for good.
+  const visited = new Set<StopId>();
+  let walking = false, auto = true, travelled = 0, lastY = window.scrollY;
+  const takeOver = () => { auto = false; };
+  stops.addEventListener('click', takeOver);
+  next.addEventListener('click', takeOver);
+  clinic.addEventListener('click', takeOver);
+  app.addEventListener('click', takeOver);
+  root.addEventListener('change', takeOver);
+  new IntersectionObserver((e) => { walking = e[0].isIntersecting; }, { threshold: 0.2 }).observe(root.closest('section') ?? root);
+  window.addEventListener('scroll', () => {
+    const dy = window.scrollY - lastY;
+    lastY = window.scrollY;
+    if (!auto || !walking || dy <= 0) return;
+    travelled += dy;
+    if (travelled < 200) return;
+    travelled = 0;
+    const step = STOPS.find((x) => x.role === s.role && !s.done.includes(x.id) && !visited.has(x.id));
+    if (!step) return;
+    visited.add(step.id);
+    pickStop(step.id, false);
+  }, { passive: true });
 
   // The clock runs only while the phone can be seen
   let seen = false;

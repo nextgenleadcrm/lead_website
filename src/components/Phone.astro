@@ -33,7 +33,7 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
   play(document.getElementById('phone')!);
 </script>
 <style>
-  .pick { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; margin-bottom: 44px; }
+  .pick { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; margin-bottom: clamp(18px, 3.4svh, 36px); }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; gap: 6px; align-items: center; }
   legend { float: left; padding: 3px 12px 0 0; color: var(--soft); }
   label { position: relative; flex: none; }
@@ -45,7 +45,7 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
 
   .floor { display: grid; grid-template-columns: minmax(200px, 270px) 352px minmax(300px, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(28px, 4vw, 62px); align-items: start; }
   .side { grid-row: 1 / 3; padding-top: 14px; }
-  .big-phone { grid-column: 2; grid-row: 1 / 3; background: var(--sign); border-radius: 46px; padding: 10px; height: 716px; }
+  .big-phone { grid-column: 2; grid-row: 1 / 3; background: var(--sign); border-radius: 46px; padding: 10px; height: clamp(460px, calc(100svh - 300px), 716px); }
   .things { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
   .things b { font-size: 1.3rem; font-stretch: 88%; font-weight: 640; }
   .things span { font-size: 1rem; color: var(--soft); }
@@ -62,7 +62,7 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
   .stops [aria-current=step] .mark { border-color: var(--marigold); }
   .stops .done .mark { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5 5L20 6'/%3E%3C/svg%3E") center / 14px no-repeat; }
 
-  .said { min-height: 238px; padding-top: 12px; }
+  .said { min-height: 140px; padding-top: 12px; }
   .said h3 { font-size: 2rem; line-height: 1.04; font-stretch: 80%; font-weight: 680; }
   .said p { margin-top: 12px; color: var(--soft); max-width: 27em; line-height: 1.45; }
   .acts { margin-top: 14px; }
@@ -70,7 +70,7 @@ const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("wof
   .btn[hidden], .see { display: none; }
 
   .end { position: relative; justify-self: center; }
-  .small-phone { width: 236px; height: 440px; background: var(--sign); border-radius: 34px; padding: 8px; }
+  .small-phone { width: 236px; height: clamp(290px, calc(100svh - 500px), 440px); background: var(--sign); border-radius: 34px; padding: 8px; }
   figcaption { text-align: center; margin-top: 12px; color: var(--soft); font-size: 1rem; }
   .wire { grid-column: 3; grid-row: 2; align-self: start; justify-self: start; margin: 190px 0 0 calc(-1 * clamp(28px, 4vw, 62px)); width: calc((100% - 236px) / 2 + clamp(28px, 4vw, 62px)); height: 10px; background: var(--teal); position: relative; }
   .end { grid-column: 3; grid-row: 2; }

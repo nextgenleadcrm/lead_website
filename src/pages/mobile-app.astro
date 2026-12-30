@@ -36,8 +36,10 @@ import { phoneScene } from '../lib/scenes';
   </div></section>
 </Base>
 <style>
-  .walk { background: var(--paper); }
-  .walk .lead { margin: 16px 0 34px; }
+  /* One screen: the heading, the stops, the phone and the other end fit together; the next section follows below */
+  .walk { background: var(--paper); min-height: 100svh; display: flex; align-items: center; box-sizing: border-box; padding-block: clamp(16px, 3svh, 36px); }
+  .walk h2 { font-size: clamp(2.4rem, 4.6svh, 3.4rem); }
+  .walk .lead { margin: 12px 0 20px; }
   .split { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 48px clamp(40px, 8vw, 110px); align-items: center; }
   .split .lead { margin: 20px 0 28px; }
   .lock { background: linear-gradient(#1a6a72, #0f8b80); border-radius: 40px; border: 10px solid #021f23; padding: 60px 14px 150px; display: grid; gap: 10px; line-height: 1.3; }

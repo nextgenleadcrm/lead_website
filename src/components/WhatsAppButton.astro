@@ -7,7 +7,7 @@ interface Props { class?: string }
 const { class: extra = '' } = Astro.props;
 ---
 {SITE.whatsapp && (
-  <a class:list={['btn', 'chat', extra]} href={`https://wa.me/${SITE.whatsapp}`}>
+  <a class:list={['btn', 'chat', extra]} href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">
     <WhatsAppMark />
     <span>Chat with us</span>
   </a>

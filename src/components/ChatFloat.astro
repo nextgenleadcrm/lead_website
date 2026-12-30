@@ -6,7 +6,7 @@ import { SITE } from '../lib/site';
 import WhatsAppMark from './WhatsAppMark.astro';
 ---
 {SITE.whatsapp && (
-  <a class="chat-float" href={`https://wa.me/${SITE.whatsapp}`}>
+  <a class="chat-float" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">
     <WhatsAppMark />
     <span>Chat with us</span>
   </a>
