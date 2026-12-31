@@ -78,7 +78,7 @@ const people: { name: string; at: string; look: Look }[] = [
   addEventListener('scroll', follow, { passive: true });
   addEventListener('resize', set);
   new ResizeObserver(set).observe(wrap);
-  draw();
+  set(); // at once, not at the first frame: the page must have its full height before the browser jumps to a place in it
 </script>
 <style>
   .corridor { --inset: 12.5%; }

@@ -1,35 +1,57 @@
 ---
-// Real pictures of the app (npm run shots), one at a time.
+// Real pictures of the app, one screen at a time: the phone app on the left (npm run shots:mobile), the web app on the right
+// (npm run shots). A yellow arrow stands over the tab to open next.
 import { Image } from 'astro:assets';
 import { page } from '../i18n/page';
 import { shot } from '../i18n/shots';
 const { t, lang } = page(Astro);
 const tabs = [
-  { id: 'inbox', name: 'Inbox', img: 'inbox', says: 'Each person sees their own leads, and how long is left to reply.' },
-  { id: 'queue', name: 'Queue', img: 'queue', says: 'What waits when everyone is busy, by number and by waiting time.' },
-  { id: 'visits', name: 'Appointments', img: 'appointments-week', says: 'Who is booked, and when. Here it is a clinic’s week, with its doctors.' },
-  { id: 'team', name: 'Team', img: 'team', says: 'Who is online, who is on a break and who is getting full.' },
-  { id: 'kpis', name: 'Reports', img: 'kpis', says: 'First reply time, missed calls returned, and how many leads were won.' },
+  { id: 'inbox', name: 'Inbox', img: 'inbox', phone: 'app-inbox', says: 'Each person sees their own leads, and how long is left to reply.' },
+  { id: 'queue', name: 'Queue', img: 'queue', phone: 'app-queue', says: 'What waits when everyone is busy, by number and by waiting time.' },
+  { id: 'visits', name: 'Appointments', img: 'appointments-week', phone: 'app-visits', says: 'Who is booked, and when. Here it is a clinic’s week, with its doctors.' },
+  { id: 'team', name: 'Team', img: 'team', phone: 'app-team', says: 'Who is online, who is on a break and who is getting full.' },
+  { id: 'kpis', name: 'Reports', img: 'kpis', phone: 'app-kpis', says: 'First reply time, missed calls returned, and how many leads were won.' },
 ];
 ---
 <div class="screens" id="screens">
   <div class="tabs" role="tablist" aria-label={t('Screens of Lead Desk')}>
-    {tabs.map((x, i) => <button role="tab" id={`tab-${x.id}`} aria-controls={`pane-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t(x.name)}</button>)}
+    {tabs.map((x, i) => <button role="tab" id={`tab-${x.id}`} aria-controls={`pane-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} >{t(x.name)}</button>)}
+    <svg viewBox="0 0 26 28" aria-hidden="true"><path d="M9 2h8v12h6L13 26 3 14h6z" /></svg>
   </div>
-  {tabs.map((x, i) => (
-    <div role="tabpanel" id={`pane-${x.id}`} aria-labelledby={`tab-${x.id}`} hidden={i > 0}>
-      <p>{t(x.says)}</p>
-      <div class="monitor"><Image src={shot(x.img, lang)} alt={t('The {page} page of Lead Desk, example data', { page: t(x.name) })} widths={[720, 1200, 1800, 2400]} sizes="(max-width: 1300px) 92vw, 1180px" quality={82} loading={i ? 'lazy' : 'eager'} /></div>
-    </div>
-  ))}
+  <div class="panes">
+    {tabs.map((x, i) => (
+      <div role="tabpanel" id={`pane-${x.id}`} aria-labelledby={`tab-${x.id}`} class={i ? undefined : 'on'}>
+        <p>{t(x.says)}</p>
+        <div class="devices">
+          <div class="handset"><Image src={shot(x.phone, lang)} alt={t('The {page} page of the mobile app, example data', { page: t(x.name) })} widths={[300, 600, 900]} sizes="(max-width: 700px) 50vw, 280px" quality={82} loading={i ? 'lazy' : 'eager'} /></div>
+          <div class="monitor"><Image src={shot(x.img, lang)} alt={t('The {page} page of Lead Desk, example data', { page: t(x.name) })} widths={[720, 1200, 1800, 2400]} sizes="(max-width: 700px) 92vw, 900px" quality={82} loading={i ? 'lazy' : 'eager'} /></div>
+        </div>
+      </div>
+    ))}
+  </div>
 </div>
 <script>
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('#screens [role=tab]')];
-  const open = (t: HTMLButtonElement) => tabs.forEach((b) => {
-    const on = b === t;
-    b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
-    document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !on;
-  });
+  const list = document.querySelector<HTMLElement>('#screens .tabs')!, arrow = list.querySelector('svg')!;
+  let next = tabs[1];
+  const point = () => { arrow.style.left = `${next.offsetLeft + next.offsetWidth / 2}px`; arrow.style.display = 'block'; };
+  const open = (t: HTMLButtonElement) => {
+    next = tabs[(tabs.indexOf(t) + 1) % tabs.length];
+    tabs.forEach((b) => {
+      const on = b === t;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+      document.getElementById(b.getAttribute('aria-controls')!)!.classList.toggle('on', on);
+    });
+    point();
+    // On a phone the tabs run off the side: bring the arrow's tab into view, without moving the page
+    const box = next.getBoundingClientRect(), its = list.getBoundingClientRect();
+    const by = box.right > its.right ? box.right - its.right : box.left < its.left ? box.left - its.left : 0;
+    if (by) list.scrollBy({ left: by, behavior: 'smooth' });
+  };
+  arrow.addEventListener('click', () => next.click());
+  // The tabs change width when the font arrives or the window does
+  const watch = new ResizeObserver(point);
+  tabs.forEach((t) => watch.observe(t));
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => open(t));
     t.addEventListener('keydown', (e) => {
@@ -41,12 +63,39 @@ const tabs = [
   });
 </script>
 <style>
-  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-  .tabs button { flex: none; background: none; border: 0; border-bottom: 8px solid var(--rule); padding: 12px 22px 8px; font-size: 1.3rem; font-weight: 600; font-stretch: 86%; color: var(--soft); }
+  /* The room above the tabs is for the arrow. It comes out of the heading's margin, so nothing moves down. */
+  .tabs { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-top: 38px; margin-top: -36px; }
+  .tabs button { position: relative; flex: none; background: none; border: 0; border-bottom: 8px solid var(--rule); padding: 12px 22px 8px; font-size: 1.3rem; font-weight: 600; font-stretch: 86%; color: var(--soft); transition: color .3s, border-color .3s; }
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected=true] { border-bottom-color: var(--teal); color: var(--ink); }
+  .tabs svg { display: none; position: absolute; left: 0; top: 6px; width: 26px; height: 28px; margin-left: -13px; fill: var(--marigold); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; cursor: pointer; }
+  .panes { display: grid; }
+  [role=tabpanel] { grid-area: 1 / 1; min-width: 0; background: var(--floor); visibility: hidden; opacity: 0; }
+  [role=tabpanel].on { z-index: 1; visibility: visible; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tabs svg { transition: left .45s cubic-bezier(.4, 0, .2, 1); animation: tab-nudge 1.6s ease-in-out infinite; }
+    /* The new one fades in over the old one, which stays whole underneath until it is covered */
+    [role=tabpanel] { transform: translateY(10px); transition: opacity 0s .5s, visibility 0s .5s, transform 0s .5s; }
+    [role=tabpanel].on { transform: none; transition: opacity .5s ease, transform .5s ease; }
+    /* The line of text goes before the next one comes, so the two are never read through each other */
+    [role=tabpanel] > p { opacity: 0; transition: opacity .12s; }
+    [role=tabpanel].on > p { opacity: 1; transition: opacity .35s .15s; }
+  }
+  @keyframes tab-nudge { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(2px); } }
   [role=tabpanel] > p { font-size: 1.25rem; margin: 26px 0 20px; min-height: 1.5em; }
-  /* The screenshot is kept whole on a laptop screen: it is as tall as the screen allows */
-  .monitor img { width: auto; max-width: 100%; max-height: min(48svh, 560px); margin-inline: auto; }
-  @media (max-width: 700px) { .tabs button { padding-inline: 14px; font-size: 1.15rem; } .monitor { padding: 6px; border-radius: 9px; } [role=tabpanel] > p { min-height: 3em; } }
+  /* Both pictures are kept whole on a laptop screen: they are as tall as the screen allows. Phone and web page share the
+     width by their own shapes (width to height .483 and 1.6), so the two come out equally tall. */
+  .devices { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 24px); max-width: calc(min(48svh, 560px) * 2.083 + 72px); margin-inline: auto; }
+  .devices .handset { flex: .483 1 0; min-width: 0; padding: 12px; border-radius: 30px; }
+  .devices .handset img { border-radius: 20px; }
+  .devices .monitor { flex: 1.6 1 0; min-width: 0; }
+  @media (max-width: 700px) {
+    .tabs button { padding-inline: 14px; font-size: 1.15rem; }
+    [role=tabpanel] > p { min-height: 3em; }
+    /* Side by side they would be too small to read: the phone first, the web page under it */
+    .devices { flex-direction: column; max-width: none; }
+    .devices .handset { flex: none; width: min(62%, calc(36svh * .483 + 16px)); padding: 8px; border-radius: 24px; }
+    .devices .handset img { border-radius: 17px; }
+    .devices .monitor { flex: none; width: 100%; padding: 6px; border-radius: 9px; }
+  }
 </style>

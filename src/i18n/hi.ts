@@ -59,7 +59,7 @@ export const HI: Record<string, string> = {
 
   // The corridor and the screens
   'Meera has 5 min left to reply.': 'जवाब के लिए मीरा के पास 5 मिनट बचे हैं।', 'Scroll down, or drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.': 'नीचे स्क्रॉल करें, या संदेश को लाइन पर खिसकाएँ। पहला जवाब घड़ी रोक देता है, और लीड जवाब देने वाले के पास ही रहती है।', 'Minutes since the customer wrote': 'ग्राहक का संदेश आए कितने मिनट हुए', 'Priya, manager': 'प्रिया, मैनेजर',
-  'Screens of Lead Desk': 'Lead Desk की स्क्रीन', Reports: 'रिपोर्ट', 'The {page} page of Lead Desk, example data': 'Lead Desk का {page} पेज, उदाहरण के डेटा के साथ',
+  'Screens of Lead Desk': 'Lead Desk की स्क्रीन', Reports: 'रिपोर्ट', 'The {page} page of Lead Desk, example data': 'Lead Desk का {page} पेज, उदाहरण के डेटा के साथ', 'The {page} page of the mobile app, example data': 'मोबाइल ऐप का {page} पेज, उदाहरण डेटा',
   'Each person sees their own leads, and how long is left to reply.': 'हर किसी को अपनी लीड दिखती हैं, और जवाब के लिए बचा समय भी।', 'What waits when everyone is busy, by number and by waiting time.': 'जब सब व्यस्त हों तब कौन रुका है: नंबर के हिसाब से और इंतज़ार के हिसाब से।', 'Who is booked, and when. Here it is a clinic’s week, with its doctors.': 'किसका समय कब का है। यहाँ एक क्लिनिक का हफ़्ता है, उसके डॉक्टरों के साथ।', 'Who is online, who is on a break and who is getting full.': 'कौन ऑनलाइन है, कौन ब्रेक पर है और किसका काम भर रहा है।', 'First reply time, missed calls returned, and how many leads were won.': 'पहले जवाब का समय, कितनी छूटी कॉल पर वापस कॉल हुई, और कितनी लीड ग्राहक बनीं।',
 
   // How it works
