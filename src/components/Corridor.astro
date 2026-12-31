@@ -11,18 +11,17 @@ const people: { name: string; at: string; look: Look }[] = [
   { name: 'Priya, manager', at: '15:00', look: { style: 'long', shirt: '#ffb81c', skin: '#b97a50' } },
 ];
 ---
-<div class="corridor" id="corridor" style="--p:.28">
-  <div class="big"><output id="clock" for="minutes">4:12</output><p id="state" aria-live="polite">{t('Meera has 48 seconds left to reply.')}</p></div>
+<div class="corridor" id="corridor" style="--p:0">
+  <div class="big"><output id="clock" for="minutes">0:00</output><p id="state" aria-live="polite">{t('Meera has 5 min left to reply.')}</p></div>
   <div class="hall">
     <ul>{people.map((p, i) => <li data-i={i}><span class="fig" set:html={figure(p.look)} /><b>{t(p.name)}</b><span>{p.at}</span></li>)}</ul>
     <div class="rail"><i></i></div>
-    <input id="minutes" type="range" min="0" max="960" step="4" value="252" aria-label={t('Minutes since the customer wrote')} />
+    <input id="minutes" type="range" min="0" max="960" step="4" value="0" aria-label={t('Minutes since the customer wrote')} />
   </div>
   <p class="small">{t('Scroll down, or drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.')}</p>
 </div>
 <script>
   import { t } from '../i18n/live';
-  import { scrollSteps } from '../lib/court.ts';
   const root = document.getElementById('corridor')!;
   const input = root.querySelector('input')!, clock = document.getElementById('clock')!, state = document.getElementById('state')!;
   const items = [...root.querySelectorAll('li')];
@@ -39,32 +38,64 @@ const people: { name: string; at: string; look: Look }[] = [
         : t('Two moves and no reply. The lead stays with Sana, and Priya gets an alert.');
     input.setAttribute('aria-valuetext', `${mmss(s)}. ${state.textContent}`);
   }
-  // Scrolling down past the corridor moves the message to the next desk, one every 120 px, as in the other playgrounds.
-  // Dragging the slider ends that for good: the reader has chosen.
-  const takeOver = scrollSteps(root, () => {
-    const s = +input.value;
-    if (s >= 900) return;
-    input.value = String((Math.floor(s / 300) + 1) * 300);
+  // The section holds still while the page scrolls on, and the scrolling moves the message: down the line, and back up it
+  const wrap = root.parentElement!, band = wrap.parentElement!, track = document.createElement('div');
+  track.setAttribute('aria-hidden', 'true');
+  band.append(track);
+  let pinned = false, last = -1;
+  function fit() {
+    // clientHeight, not innerHeight: it stays put while a phone's address bar hides and shows, so the hold never flips mid-scroll
+    const under = document.querySelector('.sign')!.clientHeight + 22, h = wrap.offsetHeight, room = document.documentElement.clientHeight;
+    pinned = h <= room - under;
+    wrap.style.position = pinned ? 'sticky' : '';
+    wrap.style.top = pinned ? `${under + (room - under - h) / 2}px` : '';
+    track.style.height = pinned ? '90svh' : '0';
+  }
+  // How far along, from 0 to 1: of the time the section is held, or, on a screen too short to hold it, of the slider's way up
+  function along() {
+    if (!pinned) return (innerHeight * 0.9 - input.getBoundingClientRect().top) / (innerHeight * 0.55);
+    const from = band.getBoundingClientRect().top + parseFloat(getComputedStyle(band).paddingTop);
+    return (parseFloat(wrap.style.top) - from) / track.offsetHeight;
+  }
+  // The last tenth holds the end of the line, so the manager's alert is read before the section moves on
+  const secondsAt = (p: number) => Math.round(Math.min(1, Math.max(0, p / 0.9)) * 240) * 4;
+  function follow() {
+    const s = secondsAt(along());
+    if (s === last) return; // the scrolling has nothing new to say, so what was set by hand stays
+    last = s;
+    input.value = String(s);
     draw();
+  }
+  input.addEventListener('input', draw);
+  // Let go of a held section and the page is put where the message is, so the next scroll goes on from there
+  input.addEventListener('change', () => {
+    const p = along();
+    if (!pinned || p <= 0 || p >= 1) return;
+    scrollBy({ top: (+input.value / 960 * 0.9 - p) * track.offsetHeight, behavior: 'instant' });
+    last = secondsAt(along());
   });
-  input.addEventListener('input', () => { takeOver(); draw(); });
+  const set = () => { fit(); follow(); };
+  addEventListener('scroll', follow, { passive: true });
+  addEventListener('resize', set);
+  new ResizeObserver(set).observe(wrap);
   draw();
 </script>
 <style>
   .corridor { --inset: 12.5%; }
   .big { display: grid; grid-template-columns: auto 1fr; gap: 10px 44px; align-items: end; }
-  output { font-size: clamp(6rem, 17vw, 14rem); font-weight: 700; font-stretch: 75%; line-height: .78; letter-spacing: -.03em; color: var(--marigold); min-width: 2.05em; font-variant-numeric: tabular-nums; }
+  output { font-size: clamp(4rem, min(17vw, 26svh), 14rem); font-weight: 700; font-stretch: 75%; line-height: .78; letter-spacing: -.03em; color: var(--marigold); min-width: 2.05em; font-variant-numeric: tabular-nums; }
   #state { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 580; font-stretch: 86%; line-height: 1.2; max-width: 17em; min-height: 3.6em; display: flex; align-items: end; }
-  .hall { position: relative; margin-top: 38px; }
+  .hall { position: relative; margin-top: clamp(10px, 4.4svh, 38px); }
+  :global(.wrap:has(> #corridor) > .head) { margin-bottom: clamp(16px, 4.5svh, 64px); }
   ul { display: grid; grid-template-columns: repeat(4, 1fr); }
   li { display: grid; justify-items: center; text-align: center; line-height: 1.25; opacity: .74; transition: opacity .2s; }
   li.on { opacity: 1; }
   li.past { opacity: .6; }
-  li .fig { width: clamp(70px, 11vw, 132px); }
+  li .fig { width: min(clamp(70px, 11vw, 132px), 15svh); }
   li .fig :global(ellipse) { fill: #000; opacity: .3; }
   li b { font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-stretch: 84%; margin-top: 8px; }
   li span:last-child { color: #b9d3d1; }
-  .rail { height: 14px; border-radius: 7px; background: #1f565d; margin: 30px var(--inset) 0; position: relative; }
+  .rail { height: 14px; border-radius: 7px; background: #1f565d; margin: clamp(16px, 3.5svh, 30px) var(--inset) 0; position: relative; }
   .rail i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 106.67%); max-width: 100%; background: var(--marigold); border-radius: 7px; }
   .rail::before, .rail::after { content: ""; position: absolute; top: -7px; width: 4px; height: 28px; background: #4d787b; }
   .rail::before { left: 33.33%; } .rail::after { left: 66.66%; }
@@ -72,6 +103,14 @@ const people: { name: string; at: string; look: Look }[] = [
   input:active { cursor: grabbing; }
   input::-webkit-slider-thumb { appearance: none; width: 64px; height: 54px; border: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 54'><path d='M8 2h48a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H27L15 53V42H8a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7z' fill='white' stroke='%2307343a' stroke-width='2'/><path d='M14 16h36M14 28h23' stroke='%230f8b80' stroke-width='6' stroke-linecap='round'/></svg>") center / contain no-repeat; }
   input::-moz-range-thumb { width: 64px; height: 54px; border: 0; border-radius: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 54'><path d='M8 2h48a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H27L15 53V42H8a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7z' fill='white' stroke='%2307343a' stroke-width='2'/><path d='M14 16h36M14 28h23' stroke='%230f8b80' stroke-width='6' stroke-linecap='round'/></svg>") center / contain no-repeat; }
-  .small { color: #b9d3d1; margin-top: 50px; }
+  .small { color: #b9d3d1; margin-top: clamp(30px, 5.8svh, 50px); }
+  /* A short window: tighter, so that the whole section still fits and can be held */
+  @media (max-height: 700px) {
+    output { font-size: clamp(4rem, min(17vw, 21svh), 14rem); }
+    #state { font-size: 1.4rem; }
+    li .fig { width: min(clamp(70px, 11vw, 132px), 13svh); }
+    .small { font-size: 1rem; margin-top: 32px; }
+    :global(.wrap:has(> #corridor) > .head) { margin-bottom: 14px; }
+  }
   @media (max-width: 700px) { .big { grid-template-columns: 1fr; } #state { min-height: 3.6em; align-items: start; } }
 </style>
