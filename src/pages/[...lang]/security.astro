@@ -1,8 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import Opening from '../components/Opening.astro';
-import { SITE } from '../lib/site';
-import { recordsScene } from '../lib/scenes';
+import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
+import { SITE } from '../../lib/site';
+import { recordsScene } from '../../lib/scenes';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, to, within } = page(Astro);
 const see = [
   ['Their own leads and conversations', true, true, true], ['Leads of their branches', false, true, true], ['The queue, the team and reports', false, true, true],
   ['All branches', false, false, true], ['Changes to settings, numbers and templates', false, false, true],
@@ -16,33 +19,33 @@ const points = [
   ['Encrypted on the way', 'The browser, the mobile app and WhatsApp reach Lead Desk over encrypted connections only.'],
 ];
 ---
-<Base title="Privacy and security" description="Who can see a customer’s details in Lead Desk, how secrets are stored, what is never logged and what the AI assistant is given.">
-  <Opening title="Only the people who need it" scene={recordsScene()}>
-    What a customer writes to you is private. This page is for the person who has to approve the system: what is stored, who sees it and what is never written down.
+<Base title={t('Privacy and security')} description={t('Who can see a customer’s details in Lead Desk, how secrets are stored, what is never logged and what the AI assistant is given.')}>
+  <Opening title={t('Only the people who need it')} scene={within(recordsScene)}>
+    {t('What a customer writes to you is private. This page is for the person who has to approve the system: what is stored, who sees it and what is never written down.')}
   </Opening>
 
   <section class="band see"><div class="wrap">
-    <h2>Who sees what</h2>
+    <h2>{t('Who sees what')}</h2>
     <div class="scroll"><table>
-      <thead><tr><td></td><th scope="col">Team member</th><th scope="col">Manager</th><th scope="col">Administrator</th></tr></thead>
-      <tbody>{see.map(([what, ...r]) => <tr><th scope="row">{what}</th>{r.map((y) => <td class={y ? 'yes' : 'no'}>{y ? 'Yes' : 'No'}</td>)}</tr>)}</tbody>
+      <thead><tr><td></td><th scope="col">{t('Team member')}</th><th scope="col">{t('Manager')}</th><th scope="col">{t('Administrator')}</th></tr></thead>
+      <tbody>{see.map(([what, ...r]) => <tr><th scope="row">{t(what)}</th>{r.map((y) => <td class={y ? 'yes' : 'no'}>{y ? t('Yes') : t('No')}</td>)}</tr>)}</tbody>
     </table></div>
   </div></section>
 
   <section class="band"><div class="wrap">
-    <h2>How it is kept safe</h2>
-    <dl>{points.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <h2>{t('How it is kept safe')}</h2>
+    <dl>{points.map(([h, d]) => <div><dt>{t(h)}</dt><dd>{t(d)}</dd></div>)}</dl>
   </div></section>
 
   <section class="band on-sign"><div class="wrap pair">
-    <h2>And the services around it</h2>
+    <h2>{t('And the services around it')}</h2>
     <div>
       <ul class="facts" style="--line:var(--blue)">
-        <li>WhatsApp messages pass through Meta, which has its own terms.</li>
-        <li>The AI assistant is off until you turn it on. It is given what the customer writes, without the name and number on the lead, and works in India unless you choose otherwise.</li>
-        <li>This website loads nothing from anyone else except its two visit counters, described in the privacy policy. Google Tag Manager loads Google Analytics, which sets cookies; Cloudflare Web Analytics does not.</li>
+        <li>{t('WhatsApp messages pass through Meta, which has its own terms.')}</li>
+        <li>{t('The AI assistant is off until you turn it on. It is given what the customer writes, without the name and number on the lead, and works in India unless you choose otherwise.')}</li>
+        <li>{t('This website loads nothing from anyone else except its two visit counters, described in the privacy policy. Google Tag Manager loads Google Analytics, which sets cookies; Cloudflare Web Analytics does not.')}</li>
       </ul>
-      <p class="more">Questions from your IT or legal team: <a href={`mailto:${SITE.privacyEmail}`}>{SITE.privacyEmail}</a>. The full text is in the <a href="/privacy">privacy policy</a>.</p>
+      <p class="more"><Fragment set:html={t('Questions from your IT or legal team: {email}. The full text is in the <a href="{url}">privacy policy</a>.', { email: `<a href="mailto:${SITE.privacyEmail}">${SITE.privacyEmail}</a>`, url: to('/privacy') })} /></p>
     </div>
   </div></section>
 </Base>

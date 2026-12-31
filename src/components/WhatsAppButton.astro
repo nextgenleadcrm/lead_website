@@ -3,13 +3,15 @@
 // Plain link: nothing is loaded from WhatsApp until the visitor taps it, and the site sets no cookie.
 import { SITE } from '../lib/site';
 import WhatsAppMark from './WhatsAppMark.astro';
+import { page } from '../i18n/page';
+const { t } = page(Astro);
 interface Props { class?: string }
 const { class: extra = '' } = Astro.props;
 ---
 {SITE.whatsapp && (
   <a class:list={['btn', 'chat', extra]} href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">
     <WhatsAppMark />
-    <span>Chat with us</span>
+    <span>{t('Chat with us')}</span>
   </a>
 )}
 <style>

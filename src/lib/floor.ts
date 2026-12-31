@@ -1,4 +1,5 @@
 /** The hero's floor: where the doors, desks and seats are, the painted lines between them, and the drawing itself. */
+import { t } from '../i18n/t.ts';
 import { at, box, bubble, desk, door, frame, INK, LINE, line, onFloor, person, plant, room, seats, TICK, words, type LineName, type Look } from './iso';
 
 export type Pt = [number, number];
@@ -37,19 +38,19 @@ export function floorScene(): string {
   let s = room(W, D);
   // The lines, each from its door to the desks of its team
   s += onFloor(DOORS.map((d, n) => DESKS.map((k, r) => (k.numbers.includes(n) ? line([[0.1, d.y], [arrive(n, r), d.y], [arrive(n, r), FRONT]], d.color) : '')).join('')).join('')
-    + words(166, 252, 'Queue', 27, '#8ba5a3', 'font-weight="600"'));
-  s += DOORS.map((d, n) => `<g data-door="${n}">${door(d.y, d.label, d.color, { ink: d.line === 'marigold' ? INK : '#fff', sign: 2.75 })}</g>`).join('');
+    + words(166, 252, t('Queue'), 27, '#8ba5a3', 'font-weight="600"'));
+  s += DOORS.map((d, n) => `<g data-door="${n}">${door(d.y, t(d.label), d.color, { ink: d.line === 'marigold' ? INK : '#fff', sign: 2.75 })}</g>`).join('');
   s += plant(0.7, 1.1) + plant(13.8, 1.2) + plant(13.7, 11.6, 0, 1.15);
   s += seats(1.1, 5.8, 3, '#2f6fed');
   // People behind their desks. The whole group is a button: a tap sends the person on a break.
   DESKS.forEach((k, i) => {
     const [bx, by] = at(k.x - 0.35, 1.25, 2.72);
-    s += `<g data-rep="${i}" role="button" tabindex="0"><g class="who">${box(k.x - 0.75, 0.75, 0, 0.8, 0.16, 1.45, '#57797b')}${person(k.x - 0.35, 1.25, k.look)}</g>${desk(k.x - 1.05, 1.9, k.name)}`
+    s += `<g data-rep="${i}" role="button" tabindex="0"><g class="who">${box(k.x - 0.75, 0.75, 0, 0.8, 0.16, 1.45, '#57797b')}${person(k.x - 0.35, 1.25, k.look)}</g>${desk(k.x - 1.05, 1.9, t(k.name))}`
       + `<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})"><rect class="plate" x="-27" y="-21" width="54" height="42" rx="21" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`
       + `<rect class="clock" x="-27" y="-21" width="54" height="42" rx="21" pathLength="1" fill="none" stroke="${LINE.rose}" stroke-width="6"/>`
       + `<text class="num" y="9" text-anchor="middle" fill="${INK}">${k.load}</text></g></g>`;
   });
   const tpl = (id: string, color: string, inner?: string) => bubble(0, 0, 0, color, inner, `id="${id}"`);
   s += `<g id="tokens"></g><defs>${tpl('tpl-text', LINE.teal)}${tpl('tpl-call', LINE.rose, PHONE)}${tpl('tpl-done', '#1d8a4e', TICK)}</defs>`;
-  return frame(s, { x: -442, y: -140, w: 946, h: 700 }, 'The floor of a business. Three doors stand for three business numbers, and painted lines lead from each door to the people who answer it.');
+  return frame(s, { x: -442, y: -140, w: 946, h: 700 }, t('The floor of a business. Three doors stand for three business numbers, and painted lines lead from each door to the people who answer it.'));
 }

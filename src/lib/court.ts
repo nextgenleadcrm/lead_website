@@ -1,5 +1,7 @@
 /** What every playground does: full screen, and stops that follow the scrolling. The look is in src/styles/court.css. */
 
+import { t } from '../i18n/live.ts';
+
 /** Full screen: the browser's own where it has one for a part of a page (an iPhone has not), and else the court covers the page.
     Everything around it is inert meanwhile, so the Tab key stays inside. */
 export function fullScreen(root: HTMLElement, opened: () => void): void {
@@ -13,7 +15,7 @@ export function fullScreen(root: HTMLElement, opened: () => void): void {
         for (const x of el.parentElement.children) if (x !== el && x instanceof HTMLElement && !x.inert) { x.inert = true; outside.push(x); }
     } else { outside.forEach((x) => { x.inert = false; }); outside = []; }
     root.classList.toggle('full', on);
-    button.querySelector('span')!.textContent = on ? 'Exit full screen' : 'Full screen';
+    button.querySelector('span')!.textContent = on ? t('Exit full screen') : t('Full screen');
     if (!on) window.scrollTo({ top: back, behavior: 'instant' });
     button.focus({ preventScroll: true });
   };

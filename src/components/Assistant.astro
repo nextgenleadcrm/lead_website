@@ -5,6 +5,8 @@
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { ASKS, DOCS } from '../lib/assistant';
 import { wallpaper } from '../lib/phone/wallpaper';
+import { page } from '../i18n/page';
+const { t, hi, lang } = page(Astro);
 import '../styles/court.css';
 import '../styles/phone.css';
 const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("woff2");font-weight:100 900;font-display:swap}`;
@@ -17,39 +19,39 @@ const doors = [
 <style is:inline set:html={face}></style>
 <div class="court night" id="assistant" style={`--paper-chat:${wallpaper()}`}>
   <div class="bar">
-    <p class="plate"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M2 8h8v8H2zM10 2h8v10h-8zM10 12h8v10h-8zM18 8h10v8H18z" /></svg>Playground</p>
-    <fieldset><legend>Time of day</legend><label><input type="radio" name="ai-shift" value="night" checked /><span>Night, nobody in</span></label><label><input type="radio" name="ai-shift" value="day" /><span>Day, Asha is in</span></label></fieldset>
-    <fieldset><legend>The patient writes in</legend><label><input type="radio" name="ai-lang" value="en" checked /><span>English</span></label><label><input type="radio" name="ai-lang" value="hi" /><span lang="hi">हिन्दी</span></label></fieldset>
-    <button type="button" class="wide" data-full><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" /><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" /></svg><span>Full screen</span></button>
+    <p class="plate"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M2 8h8v8H2zM10 2h8v10h-8zM10 12h8v10h-8zM18 8h10v8H18z" /></svg>{t('Playground')}</p>
+    <fieldset><legend>{t('Time of day')}</legend><label><input type="radio" name="ai-shift" value="night" checked /><span>{t('Night, nobody in')}</span></label><label><input type="radio" name="ai-shift" value="day" /><span>{t('Day, Asha is in')}</span></label></fieldset>
+    <fieldset><legend>{t('The patient writes in')}</legend><label><input type="radio" name="ai-lang" value="en" checked={!hi} /><span lang="en">English</span></label><label><input type="radio" name="ai-lang" value="hi" checked={hi} /><span lang="hi">हिन्दी</span></label></fieldset>
+    <button type="button" class="wide" data-full><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" /><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" /></svg><span>{t('Full screen')}</span></button>
   </div>
   <div class="pitch"><div class="floor">
     <div class="side">
-      <p class="things"><b>Things to ask</b><span data-count>0 of {ASKS.length} asked</span></p>
-      <ol class="stops">{ASKS.map((x, i) => <li><button type="button" data-ask={x.id} aria-current={i ? 'false' : 'step'}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true">{i + 1}</span><span>{x.name}<span class="hide"></span></span></button></li>)}</ol>
+      <p class="things"><b>{t('Things to ask')}</b><span data-count>{t('{n} of {all} asked', { n: 0, all: ASKS.length })}</span></p>
+      <ol class="stops">{ASKS.map((x, i) => <li><button type="button" data-ask={x.id} aria-current={i ? 'false' : 'step'}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true">{i + 1}</span><span>{t(x.name)}<span class="hide"></span></span></button></li>)}</ol>
       <fieldset class="folder">
-        <legend>What the assistant knows</legend>
-        <p class="things" aria-hidden="true"><b>What it knows</b><span>Tap to take away</span></p>
-        <div>{DOCS.map((d) => <label data-page={d.id}><input type="checkbox" name="ai-doc" value={d.id} checked /><span class="sheet"><i></i><i></i><b>{d.name}</b></span></label>)}</div>
+        <legend>{t('What the assistant knows')}</legend>
+        <p class="things" aria-hidden="true"><b>{t('What it knows')}</b><span>{t('Tap to take away')}</span></p>
+        <div>{DOCS.map((d) => <label data-page={d.id}><input type="checkbox" name="ai-doc" value={d.id} checked /><span class="sheet"><i></i><i></i><b>{t(d.name)}</b></span></label>)}</div>
       </fieldset>
-      <button type="button" class="afresh" data-afresh hidden>Start again</button>
+      <button type="button" class="afresh" data-afresh hidden>{t('Start again')}</button>
     </div>
-    <div class="spot patient"><div class="ph" role="region" aria-label="The patient’s phone">
-      <header class="chat wa"><span class="face sm h2" aria-hidden="true">LR</span><span class="two"><b>Lake Road Clinic</b><small>Business account</small></span></header>
+    <div class="spot patient"><div class="ph" role="region" aria-label={t('The patient’s phone')}>
+      <header class="chat wa"><span class="face sm h2" aria-hidden="true">{hi ? 'ले' : 'LR'}</span><span class="two"><b>{t('Lake Road Clinic')}</b><small>{t('Business account')}</small></span></header>
       <div class="paper"><div class="scroll thread" data-thread tabindex="-1"></div>
-        <div class="box"><button type="button" class="shut" data-send><span class="field"><span data-draft>{ASKS[0].text.en}</span></span><span class="round go ring"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.500l7 3.5 3.5 7zM21 3 10 14" /></svg><span class="hide">Send</span></span></button></div>
+        <div class="box"><button type="button" class="shut" data-send><span class="field"><span data-draft>{ASKS[0].text[lang]}</span></span><span class="round go ring"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.500l7 3.5 3.5 7zM21 3 10 14" /></svg><span class="hide">{t('Send')}</span></span></button></div>
       </div>
     </div></div>
     <div class="ends">
       <div class="doors" aria-hidden="true">
         <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">{['16.67', '50', '83.33'].map((y, i) => <path data-line={doors[i][0]} d={`M0 50H22C62 50 38 ${y} 78 ${y}H100`} />)}</svg>
         <i class="dot"></i>
-        {doors.map(([id, name, d]) => <p class={id} data-door={id}><svg viewBox="0 0 24 24" width="24" height="24"><path d={d} /></svg>{name}</p>)}
+        {doors.map(([id, name, d]) => <p class={id} data-door={id}><svg viewBox="0 0 24 24" width="24" height="24"><path d={d} /></svg>{t(name)}</p>)}
       </div>
-      <div class="said" aria-live="polite"><h3 data-h>You are the patient</h3><p data-p>It is 22:14 and the clinic is closed. Press send on the phone, and watch where your message goes.</p><div class="acts"><button type="button" class="btn" data-swap hidden></button></div></div>
-      <div class="desk"><p>On the clinic’s screen</p><ul data-desk></ul></div>
+      <div class="said" aria-live="polite"><h3 data-h>{t('You are the patient')}</h3><p data-p>{t('It is 22:14 and the clinic is closed. Press send on the phone, and watch where your message goes.')}</p><div class="acts"><button type="button" class="btn" data-swap hidden></button></div></div>
+      <div class="desk"><p>{t('On the clinic’s screen')}</p><ul data-desk></ul></div>
     </div>
   </div></div>
-  <noscript><p>The playground needs JavaScript. The rules it shows are written out below.</p></noscript>
+  <noscript><p>{t('The playground needs JavaScript. The rules it shows are written out below.')}</p></noscript>
 </div>
 <script>
   import { play } from '../lib/assistant-play';

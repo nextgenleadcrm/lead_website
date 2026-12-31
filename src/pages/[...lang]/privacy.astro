@@ -1,0 +1,12 @@
+---
+// The text is a whole document in each language: src/legal/privacy.en.astro and privacy.hi.astro
+import LegalPage from '../../layouts/LegalPage.astro';
+import English from '../../legal/privacy.en.astro';
+import Hindi from '../../legal/privacy.hi.astro';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, hi } = page(Astro);
+---
+<LegalPage title={t('Privacy policy')} updated={t('26 December 2026')} description={t('What Lead Desk keeps about the people who contact a business, its staff and its phones, and how it is protected.')}>
+  {hi ? <Hindi /> : <English />}
+</LegalPage>

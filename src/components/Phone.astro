@@ -7,32 +7,35 @@ import { STOPS } from '../lib/phone/data';
 import { start } from '../lib/phone/model';
 import { appView, otherName, otherView } from '../lib/phone/view';
 import { wallpaper } from '../lib/phone/wallpaper';
+import { tAll } from '../i18n/t';
+import { page } from '../i18n/page';
 import '../styles/court.css';
 import '../styles/phone.css';
-const s = start();
+const { t, within } = page(Astro);
+const { s, app, other, whose, kinds } = within(() => { const s = start(); return { s, app: appView(s), other: otherView(s), whose: otherName(s), kinds: tAll(BUSINESSES) }; });
 const nth = (x: (typeof STOPS)[number]) => STOPS.filter((y) => y.role === x.role).indexOf(x) + 1;
 const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("woff2");font-weight:100 900;font-display:swap}`;
 ---
 <style is:inline set:html={face}></style>
 <div class="court" id="phone" style={`--paper-chat:${wallpaper()}`}>
   <div class="bar">
-    <p class="plate"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M2 8h8v8H2zM10 2h8v10h-8zM10 12h8v10h-8zM18 8h10v8H18z" /></svg>Playground</p>
-    <fieldset><legend>Whose phone</legend>{[['rep', 'Team member'], ['manager', 'Manager']].map(([v, t], i) => <label><input type="radio" name="phone-role" value={v} checked={i === 0} /><span>{t}</span></label>)}</fieldset>
-    <fieldset><legend>Kind of business</legend>{BUSINESSES.map((b, i) => <label><input type="radio" name="phone-kind" value={b.id} checked={i === 0} /><span>{b.short}</span></label>)}</fieldset>
-    <button type="button" class="wide" data-full><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" /><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" /></svg><span>Full screen</span></button>
+    <p class="plate"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M2 8h8v8H2zM10 2h8v10h-8zM10 12h8v10h-8zM18 8h10v8H18z" /></svg>{t('Playground')}</p>
+    <fieldset><legend>{t('Whose phone')}</legend>{[['rep', 'Team member'], ['manager', 'Manager']].map(([v, name], i) => <label><input type="radio" name="phone-role" value={v} checked={i === 0} /><span>{t(name)}</span></label>)}</fieldset>
+    <fieldset><legend>{t('Kind of business')}</legend>{kinds.map((b, i) => <label><input type="radio" name="phone-kind" value={b.id} checked={i === 0} /><span>{b.short}</span></label>)}</fieldset>
+    <button type="button" class="wide" data-full><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" /><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" /></svg><span>{t('Full screen')}</span></button>
   </div>
   <div class="pitch"><div class="floor">
     <div class="side">
-      <p class="things"><b>Things to try</b><span data-count></span></p>
-      <ol class="stops">{STOPS.map((x) => <li hidden={x.role !== 'rep'}><button type="button" data-stop={x.id}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true">{nth(x)}</span><span>{x.name}<span class="hide"></span></span></button></li>)}</ol>
-      <button type="button" class="afresh" data-afresh hidden>Start again</button>
+      <p class="things"><b>{t('Things to try')}</b><span data-count></span></p>
+      <ol class="stops">{STOPS.map((x) => <li hidden={x.role !== 'rep'}><button type="button" data-stop={x.id}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true">{nth(x)}</span><span>{t(x.name)}<span class="hide"></span></span></button></li>)}</ol>
+      <button type="button" class="afresh" data-afresh hidden>{t('Start again')}</button>
     </div>
-    <div class="spot big-phone"><div class="ph" data-app role="region" aria-label="Working copy of the Lead Desk app" tabindex="-1" set:html={appView(s)} /></div>
-    <div class="said" aria-live="polite"><h3 data-h>{s.say.h}</h3><p data-p>{s.say.p}</p><div class="acts"><button type="button" class="btn" data-next hidden>Next<span></span></button><button type="button" class="btn" data-clinic hidden>Switch to the clinic</button><button type="button" class="btn plain see" data-see hidden></button></div></div>
+    <div class="spot big-phone"><div class="ph" data-app role="region" aria-label={t('Working copy of the Lead Desk app')} tabindex="-1" set:html={app} /></div>
+    <div class="said" aria-live="polite"><h3 data-h>{s.say.h}</h3><p data-p>{s.say.p}</p><div class="acts"><button type="button" class="btn" data-next hidden>{t('Next')}<span></span></button><button type="button" class="btn" data-clinic hidden>{t('Switch to the clinic')}</button><button type="button" class="btn plain see" data-see hidden></button></div></div>
     <div class="wire" aria-hidden="true"><i></i></div>
-    <figure class="end"><div class="small-phone"><div class="ph" data-other set:html={otherView(s)} /></div><figcaption data-who>{otherName(s)}</figcaption></figure>
+    <figure class="end"><div class="small-phone"><div class="ph" data-other set:html={other} /></div><figcaption data-who>{whose}</figcaption></figure>
   </div></div>
-  <noscript><p>The phone needs JavaScript to work. This picture shows its first screen.</p></noscript>
+  <noscript><p>{t('The phone needs JavaScript to work. This picture shows its first screen.')}</p></noscript>
 </div>
 <script>
   import { play } from '../lib/phone/play';

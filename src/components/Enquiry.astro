@@ -1,6 +1,10 @@
 ---
 // One enquiry from hello to a sale. On a wide window a phone stays in place and fills up as the steps pass.
 import Chat from './Chat.astro';
+import { page } from '../i18n/page';
+const { t, hi } = page(Astro);
+// A Hindi reader needs no translation under the Hindi messages
+const talk = (m: { gloss: string }) => ({ ...m, gloss: hi ? undefined : m.gloss });
 const steps = [
   { time: '10:02', title: 'Sunita writes the way she talks', text: 'She uses WhatsApp and the number on your shop board. There is nothing to install and no menu to learn.',
     chat: [{ from: 'customer', text: 'नमस्ते, घर के लिए फ़र्नीचर देखना है।', gloss: 'Hello, I am looking for furniture for my home.', lang: 'hi', time: '10:02' }] },
@@ -20,18 +24,18 @@ const steps = [
 <div class="story" id="enquiry">
   <div class="holder">
     <div class="phone" aria-hidden="true">
-      <div class="bar"><b>Lake Road Home</b><span>Sales</span></div>
-      <div class="chat">{steps.map((s, i) => s.chat.map((m) => <div class="slot" data-from={i}><Chat {...m} buttons={'buttons' in m ? [...m.buttons] : []} /></div>))}</div>
+      <div class="bar"><b>{t('Lake Road Home')}</b><span>{t('Sales')}</span></div>
+      <div class="chat">{steps.map((s, i) => s.chat.map((m) => <div class="slot" data-from={i}><Chat {...talk(m)} buttons={'buttons' in m ? [...m.buttons] : []} /></div>))}</div>
     </div>
   </div>
   <ol>
     {steps.map((s, i) => (
       <li data-step={i}>
-        <time>{s.time}</time>
-        <h3>{s.title}</h3>
-        <p>{s.text}</p>
-        <div class="inline">{s.chat.map((m) => <Chat {...m} buttons={'buttons' in m ? [...m.buttons] : []} />)}</div>
-        {'card' in s && <div class:list={['alert', s.card.tone]}><b>{s.card.title}</b><span>{s.card.sub}</span><em>{s.card.tag}</em></div>}
+        <time>{s.time.includes('T') ? t(s.time) : s.time}</time>
+        <h3>{t(s.title)}</h3>
+        <p>{t(s.text)}</p>
+        <div class="inline">{s.chat.map((m) => <Chat {...talk(m)} buttons={'buttons' in m ? [...m.buttons] : []} />)}</div>
+        {'card' in s && <div class:list={['alert', s.card.tone]}><b>{t(s.card.title)}</b><span>{t(s.card.sub)}</span><em>{t(s.card.tag)}</em></div>}
       </li>
     ))}
   </ol>

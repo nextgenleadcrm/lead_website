@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
+import Assistant from '../../components/Assistant.astro';
+import { nightScene } from '../../lib/scenes';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, to, within } = page(Astro);
+---
+<Base title={t('AI assistant')} description={t('Lead Desk’s AI assistant answers from your own documents when nobody is on shift, and hands over to a person when it should. It is ready for clinics and hospitals today.')}>
+  <Opening title={t('An assistant that knows when to stop')} scene={within(nightScene)} night>
+    {t('When nobody is on shift, it answers from the documents you gave it. When a question needs a person, it says so and calls one. It is ready for clinics and hospitals today.')}
+    <a slot="actions" class="btn" href="#try">{t('Go to the playground')}</a>
+  </Opening>
+
+  <section class="yard" id="try"><div class="wrap">
+    <div class="intro"><h2>{t('Be the patient for a minute')}</h2><p class="lead">{t('Write to a clinic as a patient would, and see where each message goes. The replies are written examples of how it is built to behave: no AI runs on this page.')}</p></div>
+    <Assistant />
+  </div></section>
+
+  <section class="band"><div class="wrap pair">
+    <div>
+      <h2>{t('It will')}</h2>
+      <ul class="facts" style="--line:var(--teal)">
+        <li>{t('Say in its first reply that it is automated.')}</li>
+        <li>{t('Answer in the language the customer writes in.')}</li>
+        <li>{t('Use only your documents: prices, timings, addresses, how to reach you.')}</li>
+        <li>{t('Step aside as soon as someone from your team takes the lead.')}</li>
+      </ul>
+    </div>
+    <div>
+      <h2>{t('It won’t')}</h2>
+      <ul class="facts" style="--line:var(--rose)">
+        <li>{t('Give medical advice: no medicine, dose or diagnosis, and no reading of reports.')}</li>
+        <li>{t('Confirm a booking, a price it can’t find, or a refund.')}</li>
+        <li>{t('Chat about things that have nothing to do with you.')}</li>
+        <li>{t('Start by itself. It is off until your administrator turns it on.')}</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section class="band help"><div class="wrap pair">
+    <div>
+      <h2>{t('Help for your team, too')}</h2>
+      <p class="lead">{t('“Draft with AI” writes a reply into the box for the person who has the lead. They read it, change it and send it. It never sends by itself.')}</p>
+    </div>
+    <div>
+      <h2>{t('What leaves Lead Desk')}</h2>
+      <ul class="facts" style="--line:var(--blue)">
+        <li>{t('The customer’s text goes to the AI provider you have chosen, with your own account there.')}</li>
+        <li>{t('The name and phone number on the lead are not sent along.')}</li>
+        <li>{t('Photos, reports and voice notes are not sent.')}</li>
+        <li>{t('A manager can pause it for one customer. An administrator can turn it off for all.')}</li>
+      </ul>
+    </div>
+  </div></section>
+  <section class="band on-sign"><div class="wrap pair">
+    <h2>{t('Not a clinic?')}</h2>
+    <div class="then"><p class="lead">{t('The assistant’s fixed rules are written for hospitals, so today we turn it on only there. The rest of Lead Desk doesn’t depend on it: your flows ask the first questions, and your after-hours reply tells people when you open.')}</p><a class="btn plain" href={to('/demo')}>{t('Tell us what you would use it for')}</a></div>
+  </div></section>
+</Base>
+<style>
+  .then { display: grid; gap: 24px; justify-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; }
+  .help { background: var(--paper); }
+  .pair h2 { margin-bottom: 26px; }
+  @media (max-width: 860px) { .pair { grid-template-columns: 1fr; } }
+</style>

@@ -2,6 +2,7 @@
 // Make the preview first (about a minute), into any folder outside the repository, then give that folder:
 //   cd ../lead_mobileapp; $env:EXPO_PUBLIC_API_BASE_URL='http://localhost:8292'; npx expo export --platform web --output-dir <folder>
 //   npm run shots:mobile -- <folder>
+//   npm run shots:mobile -- <folder> --hi    the same with the app in Hindi, into shots/hi
 import http from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { CHROME, startApi } from './demo-api.mjs';
 
-const dir = process.argv[2];
+const dir = process.argv[2], hindi = process.argv.includes('--hi');
 if (!dir) throw new Error('Give the folder of the exported preview');
-const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/assets/shots');
+const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), `../src/assets/shots${hindi ? '/hi' : ''}`);
 const API = 8298, WEB = 8292;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.json': 'application/json' };
 
@@ -52,6 +53,7 @@ try {
     await page.setRequestInterception(true);
     page.on('request', (r) => (/^(http:\/\/localhost:8292\/|data:|blob:)/.test(r.url()) ? r.continue() : (console.log('blocked', r.url()), r.abort())));
     page.on('pageerror', (e) => console.log(role, 'page error:', String(e).slice(0, 160)));
+    await page.evaluateOnNewDocument((l) => { localStorage.setItem('leaddesk.lang', l); }, hindi ? 'hi' : 'en');
     await page.goto(`http://localhost:${WEB}/`, { waitUntil: 'load' });
     await wait(2500);
     const fields = await page.$$('input');

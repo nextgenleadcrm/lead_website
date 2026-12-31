@@ -1,7 +1,8 @@
 /* Inside the two phones: the app's own look (lead_mobileapp/src/theme), so none of the site's colours or type */
 .ph { --tx: #111b21; --mu: #5b6b75; --bd: #d1d7db; --gl: #f0f2f5; --pr: #008069; --tint: #f0faf6; --ok: #2f6b22; --okb: #ecf4e4; --wa: #8c591a; --wab: #fcf3e3; --ba: #a83e43; --bab: #fbedee; --in: #0c447c; --inb: #e6f1fb; --out: #d9fdd3;
   position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 36px; background: #fff; color: var(--tx); font: 400 14px/1.4 "Inter App", "Anek Devanagari Variable", system-ui, sans-serif; font-stretch: 100%; outline: none; }
-.ph :lang(hi) { font-family: "Anek Devanagari Variable", sans-serif; font-size: 1.06em; }
+/* A Hindi message on the English page is a little larger, as its letters are smaller. On the Hindi page everything is one size. */
+html:not([lang^=hi]) .ph [lang=hi] { font-family: "Anek Devanagari Variable", sans-serif; font-size: 1.06em; }
 .ph h4 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; flex: 1; }
 .ph b { font-weight: 600; }
 .ph small { font-size: 12px; color: var(--mu); line-height: 1.35; }

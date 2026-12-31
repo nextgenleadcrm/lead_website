@@ -2,7 +2,11 @@
 // Needs npm run dev. node scripts/check-phone.mjs [folder for pictures]
 import puppeteer from 'puppeteer-core';
 import { CHROME } from './demo-api.mjs';
-const out = process.argv[2], url = 'http://localhost:8124/mobile-app';
+import { HI_LIVE } from '../src/i18n/hi-live.ts';
+// --hi: the same on the Hindi page
+const args = process.argv.slice(2).filter((a) => a !== '--hi'), hindi = process.argv.includes('--hi');
+const says = (text, n = {}) => (hindi ? HI_LIVE[text] : text).replace(/\{(\w+)\}/g, (_, k) => n[k]);
+const out = args[0], url = `http://localhost:8124${hindi ? '/hi' : ''}/mobile-app`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const problems = [];
@@ -62,7 +66,7 @@ async function walk(role, width, height, { touch = false, still = false, keys = 
   }
   if (role === 'manager') {
     const label = await page.$eval('[data-next]', (b) => b.textContent);
-    if (!label.includes('team member')) bad(`after the manager's stops the button says "${label}"`);
+    if (!label.includes(says('the team member’s phone'))) bad(`after the manager's stops the button says "${label}"`);
     await page.evaluate(() => document.querySelector('[data-next]').click()); await wait(200);
     if (!await page.$eval('[name=phone-role][value=rep]', (r) => r.checked)) bad('Next does not go to the team member');
   }

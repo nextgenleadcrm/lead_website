@@ -1,0 +1,12 @@
+---
+// The text is a whole document in each language: src/legal/terms.en.astro and terms.hi.astro
+import LegalPage from '../../layouts/LegalPage.astro';
+import English from '../../legal/terms.en.astro';
+import Hindi from '../../legal/terms.hi.astro';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, hi } = page(Astro);
+---
+<LegalPage title={t('Terms of use')} updated={t('26 December 2026')} description={t('The terms for everyone who signs in to Lead Desk: accounts, acceptable use, records and availability.')}>
+  {hi ? <Hindi /> : <English />}
+</LegalPage>

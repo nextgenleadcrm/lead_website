@@ -43,6 +43,11 @@ h1, h2, .h2 { font-stretch: 80%; font-weight: 680; letter-spacing: -.012em; line
 h1 { font-size: clamp(2.9rem, 6.6vw, 5.75rem); }
 h2, .h2 { font-size: clamp(2.2rem, 4.6vw, 3.9rem); }
 h3 { font-size: 1.5rem; font-stretch: 88%; font-weight: 640; line-height: 1.15; text-wrap: balance; }
+/* Devanagari has signs above and below the line, and its letters hang together: more room between lines, none taken between letters */
+html[lang^=hi] :is(h1, h2, .h2) { line-height: 1.16; letter-spacing: 0; }
+/* Hindi headlines run wider: a size smaller, so they end before the drawing beside them */
+html[lang^=hi] h1 { font-size: clamp(2.7rem, 5.9vw, 5.1rem); }
+html[lang^=hi] h3 { line-height: 1.3; }
 p { text-wrap: pretty; }
 .lead { font-size: clamp(1.2rem, 1.7vw, 1.4rem); line-height: 1.45; color: var(--soft); max-width: 34em; }
 .on-sign { color: #fff; }

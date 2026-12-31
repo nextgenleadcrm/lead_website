@@ -1,8 +1,13 @@
 ---
-import Base from '../layouts/Base.astro';
-import Chat from '../components/Chat.astro';
-import { BUSINESSES } from '../lib/businesses';
-import { frontScene, streetScene } from '../lib/scenes';
+import Base from '../../layouts/Base.astro';
+import Chat from '../../components/Chat.astro';
+import { BUSINESSES } from '../../lib/businesses';
+import { frontScene, streetScene } from '../../lib/scenes';
+import { tAll } from '../../i18n/t';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, to, within } = page(Astro);
+const kinds = within(() => tAll(BUSINESSES));
 const day = [
   { t: '8:30', sky: 'dawn', h: 'Before the doors open', p: 'Eleven people wrote in the night. Each one was told when you open, and each has a place in the queue.' },
   { t: '10:00', sky: 'day', h: 'The team comes online', p: 'Meera, Rahul and Sana set themselves to online. The queue empties in the order people wrote, a few leads to each.' },
@@ -14,55 +19,55 @@ const day = [
 ];
 const langs = [['English', 'en'], ['हिंदी', 'hi'], ['मराठी', 'mr'], ['বাংলা', 'bn'], ['தமிழ்', 'ta'], ['తెలుగు', 'te'], ['ગુજરાતી', 'gu'], ['ಕನ್ನಡ', 'kn'], ['മലയാളം', 'ml'], ['ਪੰਜਾਬੀ', 'pa'], ['ଓଡ଼ିଆ', 'or'], ['اردو', 'ur'], ['नेपाली', 'ne']];
 ---
-<Base title="Who it’s for" description="Lead Desk fits any business that customers write to or call: shops, clinics, institutes, property and home services. Choose yours and see it at work.">
+<Base title={t('Who it’s for')} description={t('Lead Desk fits any business that customers write to or call: shops, clinics, institutes, property and home services. Choose yours and see it at work.')}>
   <section class="who" id="who" data-pick="shop">
     <div class="wrap">
       <div class="intro">
-        <h1>For any business people write to</h1>
-        <p class="lead">The questions differ from a shop to a clinic. The work is the same: someone has to answer soon, and nobody may be forgotten.</p>
+        <h1>{t('For any business people write to')}</h1>
+        <p class="lead">{t('The questions differ from a shop to a clinic. The work is the same: someone has to answer soon, and nobody may be forgotten.')}</p>
       </div>
-      <div class="pic" set:html={streetScene()} />
-      <div class="tabs" role="tablist" aria-label="Kinds of business">
-        {BUSINESSES.map((b, i) => <button role="tab" id={`kind-${b.id}`} data-id={b.id} aria-controls={`for-${b.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:var(--${b.line})`}>{b.name}</button>)}
+      <div class="pic" set:html={within(streetScene)} />
+      <div class="tabs" role="tablist" aria-label={t('Kinds of business')}>
+        {kinds.map((b, i) => <button role="tab" id={`kind-${b.id}`} data-id={b.id} aria-controls={`for-${b.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:var(--${b.line})`}>{b.name}</button>)}
       </div>
-      {BUSINESSES.map((b, i) => (
+      {kinds.map((b, i) => (
         <div class="kind" role="tabpanel" id={`for-${b.id}`} aria-labelledby={`kind-${b.id}`} hidden={i > 0}>
           <div class="chat"><Chat from="customer" text={b.ask} time="10:14" /><Chat from="team" text={b.reply} time="10:16" /></div>
           <div>
-            <p class="signs" aria-label="Its numbers"><span class="teal">{b.doors[0]}</span><span class="marigold">{b.doors[1]}</span><span class="rose">Phone line</span></p>
+            <p class="signs" aria-label={t('Its numbers')}><span class="teal">{b.doors[0]}</span><span class="marigold">{b.doors[1]}</span><span class="rose">{t('Phone line')}</span></p>
             <ul class="facts" style={`--line:var(--${b.line})`}>{b.points.map((p) => <li>{p}</li>)}</ul>
           </div>
         </div>
       ))}
-      <p class="small other">Something else? If customers ask before they buy, book or visit, it fits. <a href="/demo">Tell us what you do</a>.</p>
+      <p class="small other"><Fragment set:html={t('Something else? If customers ask before they buy, book or visit, it fits. <a href="{url}">Tell us what you do</a>.', { url: to('/demo') })} /></p>
     </div>
   </section>
 
   <section class="day" id="day" data-sky="dawn">
     <div class="wrap">
       <div class="view">
-        <h2>A day at the front desk</h2>
-        <div class="pic" set:html={frontScene()} />
+        <h2>{t('A day at the front desk')}</h2>
+        <div class="pic" set:html={within(frontScene)} />
       </div>
-      <ol>{day.map((s) => <li data-sky={s.sky}><time>{s.t}</time><h3>{s.h}</h3><p>{s.p}</p></li>)}</ol>
+      <ol>{day.map((s) => <li data-sky={s.sky}><time>{s.t}</time><h3>{t(s.h)}</h3><p>{t(s.p)}</p></li>)}</ol>
     </div>
   </section>
 
   <section class="band"><div class="wrap two">
-    <h2>Several branches, one set of numbers</h2>
+    <h2>{t('Several branches, one set of numbers')}</h2>
     <div>
-      <p class="lead">Customers don’t have to know which number belongs to which branch.</p>
+      <p class="lead">{t('Customers don’t have to know which number belongs to which branch.')}</p>
       <ul class="facts" style="--line:var(--blue)">
-        <li>Your WhatsApp numbers serve all your branches. The first questions find out which one the customer means.</li>
-        <li>A branch manager sees the leads of their own branches. The administrator sees all of them.</li>
-        <li>Reports and lists can be cut to one branch.</li>
+        <li>{t('Your WhatsApp numbers serve all your branches. The first questions find out which one the customer means.')}</li>
+        <li>{t('A branch manager sees the leads of their own branches. The administrator sees all of them.')}</li>
+        <li>{t('Reports and lists can be cut to one branch.')}</li>
       </ul>
     </div>
   </div></section>
 
   <section class="band tongues"><div class="wrap">
-    <h2>Your customers’ languages</h2>
-    <p class="lead">Booking confirmations and reminders go out in the language the customer chose. You decide which ones you offer, and you can change every word.</p>
+    <h2>{t('Your customers’ languages')}</h2>
+    <p class="lead">{t('Booking confirmations and reminders go out in the language the customer chose. You decide which ones you offer, and you can change every word.')}</p>
     <ul>{langs.map(([n, l]) => <li lang={l} dir={l === 'ur' ? 'rtl' : undefined}>{n}</li>)}</ul>
   </div></section>
 </Base>

@@ -9,10 +9,13 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 756, deviceScaleFactor: 2 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-  await page.goto('http://localhost:8124/', { waitUntil: 'networkidle2' });
-  await page.addStyleTag({ content: '.live .panel, .hero .actions, .hero .kinds, .sign nav, .sign .btn, .signin { display: none !important }' });
-  await page.evaluate(() => document.fonts.ready);
-  const shot = await page.screenshot();
-  await sharp(shot).resize(1200, 630).png({ palette: true, quality: 90 }).toFile(new URL('../public/link-preview.png', import.meta.url).pathname.replace(/^\/([A-Z]:)/i, '$1'));
-  console.log('saved public/link-preview.png');
+  for (const [address, file] of [['', 'link-preview.png'], ['hi/', 'link-preview-hi.png']]) {
+    if (process.argv[2] && !file.includes(process.argv[2])) continue; // npm run shots:preview -- hi
+    await page.goto(`http://localhost:8124/${address}`, { waitUntil: 'load' });
+    await page.addStyleTag({ content: '.live .panel, .hero .actions, .hero .kinds, .sign nav, .sign .btn, .signin, .sign .swap, .chat-float { display: none !important }' });
+    await page.evaluate(() => document.fonts.ready);
+    const shot = await page.screenshot();
+    await sharp(shot).resize(1200, 630).png({ palette: true, quality: 90 }).toFile(new URL(`../public/${file}`, import.meta.url).pathname.replace(/^\/([A-Z]:)/i, '$1'));
+    console.log(`saved public/${file}`);
+  }
 } finally { await browser.close(); }

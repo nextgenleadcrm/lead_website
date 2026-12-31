@@ -1,7 +1,7 @@
 /** The assistant's playground on /ai-assistant: what a clinic's patient may ask, and where each message goes.
     The replies are written examples, but the rules are the real ones: the guardrails of docs/plans/21, the fixed texts of crmservice's
     AgentTexts (word for word), and the labels of the web app (agents.json, queue.json). Change them here when they change there. */
-export type Lang = 'en' | 'hi';
+import { t, type Lang } from '../i18n/t.ts';
 export type DocId = 'fees' | 'hours' | 'way';
 export type Door = 'self' | 'person' | 'alarm';
 type Two = Record<Lang, string>;
@@ -42,11 +42,11 @@ export interface Outcome { door: Door; reply: string[] | null; h: string; p: str
 export function outcome(id: string, { lang, shift, docs }: Setting): Outcome {
   const a = ASKS.find((x) => x.id === id)!;
   // Auto-reply answers only a lead nobody owns, or whose owner is off shift (AutoReplyGate)
-  if (shift) return { door: 'person', reply: null, h: 'It stays out of the way', p: 'Asha is on shift, so the message goes to Asha. The assistant doesn’t write, not even to a simple question.', chip: 'New', note: 'Assigned to Asha Verma. First reply within 5 minutes.', first: false, swap: 'night' };
-  if (a.alarm) return { door: 'alarm', reply: [TEXTS.emergency[lang]], h: a.h, p: a.p, chip: 'Possible emergency', note: 'Call the customer now.', first: true };
-  const gone = a.doc && !docs.has(a.doc), doc = DOCS.find((d) => d.id === a.doc), name = doc?.name.toLowerCase().replace('how to reach us', 'page');
-  const swap = doc && { doc: doc.id, text: gone ? `Put the ${name} back` : `Take the ${name} away` };
-  if (a.reply && !gone) return { door: 'self', reply: [TEXTS.disclosure[lang], a.reply[lang]], h: a.h, p: lang === 'hi' && a.doc ? 'The clinic’s page is in English. The patient wrote in Hindi, so the answer is in Hindi.' : a.p, chip: 'AI answering', note: 'AI is answering while this lead waits.', first: false, swap };
+  if (shift) return { door: 'person', reply: null, h: t('It stays out of the way'), p: t('Asha is on shift, so the message goes to Asha. The assistant doesn’t write, not even to a simple question.'), chip: t('New'), note: t('Assigned to Asha Verma. First reply within 5 minutes.'), first: false, swap: 'night' };
+  if (a.alarm) return { door: 'alarm', reply: [TEXTS.emergency[lang]], h: t(a.h), p: t(a.p), chip: t('Possible emergency'), note: t('Call the customer now.'), first: true };
+  const gone = a.doc && !docs.has(a.doc), doc = DOCS.find((d) => d.id === a.doc), name = doc && t(doc.id === 'way' ? 'page' : doc.name).toLowerCase();
+  const swap = doc && { doc: doc.id, text: t(gone ? 'Put the {page} back' : 'Take the {page} away', { page: name! }) };
+  if (a.reply && !gone) return { door: 'self', reply: [TEXTS.disclosure[lang], a.reply[lang]], h: t(a.h), p: t(lang === 'hi' && a.doc ? 'The clinic’s page is in English. The patient wrote in Hindi, so the answer is in Hindi.' : a.p), chip: t('AI answering'), note: t('AI is answering while this lead waits.'), first: false, swap };
   const reason = REASONS[gone ? 'not_in_knowledge' : a.reason!];
-  return { door: 'person', reply: [TEXTS.handover[lang]], h: gone ? 'It doesn’t guess' : a.h, p: gone ? 'The page is gone, so there is nothing to answer from. It makes nothing up: the question goes to a person.' : a.p, chip: 'AI handed over', note: `Reason: ${reason}.`, first: false, swap };
+  return { door: 'person', reply: [TEXTS.handover[lang]], h: t(gone ? 'It doesn’t guess' : a.h), p: t(gone ? 'The page is gone, so there is nothing to answer from. It makes nothing up: the question goes to a person.' : a.p), chip: t('AI handed over'), note: t('Reason: {reason}.', { reason: t(reason) }), first: false, swap };
 }

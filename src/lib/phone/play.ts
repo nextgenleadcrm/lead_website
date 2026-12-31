@@ -1,4 +1,5 @@
 /** Puts the phone of /mobile-app on the page: taps, typing, the clock, and the dot on the painted line. What a tap means is in model.ts. */
+import { t } from '../../i18n/live.ts';
 import { STOPS, type KindId, type StopId } from './data.ts';
 import { act, clock, start, type Later, type Role, type State } from './model.ts';
 import { fullScreen, scrollSteps } from '../court.ts';
@@ -38,25 +39,25 @@ export function play(root: HTMLElement): void {
     other.innerHTML = otherView(s);
     const end = other.querySelector<HTMLElement>('[data-end]');
     if (end) end.scrollTop = end.scrollHeight;
-    who.textContent = otherName(s) + (s.reaches ? '' : ': nothing changes here');
+    who.textContent = s.reaches ? otherName(s) : t('{phone}: nothing changes here', { phone: otherName(s) });
   }
   function drawSay() {
     if (h.textContent !== s.say.h) h.textContent = s.say.h;
     if (p.textContent !== s.say.p) p.textContent = s.say.p;
     const step = STOPS.find((x) => x.id === s.say.next);
     next.hidden = !step; clinic.hidden = !s.say.toClinic;
-    if (step) { next.querySelector('span')!.textContent = step.role === s.role ? `: ${step.name.toLowerCase()}` : step.role === 'manager' ? ': the manager’s phone' : ': the team member’s phone'; next.dataset.next = step.id; }
-    see.hidden = !s.reaches; see.textContent = `See ${otherName(s)}`;
+    if (step) { next.querySelector('span')!.textContent = `: ${step.role === s.role ? t(step.name).toLowerCase() : step.role === 'manager' ? t('the manager’s phone') : t('the team member’s phone')}`; next.dataset.next = step.id; }
+    see.hidden = !s.reaches; see.textContent = t('See {phone}', { phone: otherName(s) });
     stops.querySelectorAll<HTMLButtonElement>('[data-stop]').forEach((b) => {
       const id = b.dataset.stop as StopId, done = s.done.includes(id), step2 = STOPS.find((x) => x.id === id)!;
       b.parentElement!.hidden = step2.role !== s.role;
       b.classList.toggle('done', done);
       b.setAttribute('aria-current', s.stop === id && !done ? 'step' : 'false');
-      b.querySelector('.hide')!.textContent = done ? ', done' : '';
+      b.querySelector('.hide')!.textContent = done ? t(', done') : '';
     });
     const mine = STOPS.filter((x) => x.role === s.role);
     const tried = mine.filter((x) => s.done.includes(x.id)).length;
-    count.textContent = tried === mine.length ? `All ${tried} tried` : `${tried} of ${mine.length} tried`;
+    count.textContent = tried === mine.length ? t('All {n} tried', { n: tried }) : t('{n} of {all} tried', { n: tried, all: mine.length });
     afresh.hidden = !s.done.length;
   }
   /** The dot goes to the other phone, or comes from it. Then the message is there. */

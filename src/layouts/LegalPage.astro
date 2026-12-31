@@ -1,13 +1,15 @@
 ---
 // A plain text page for the privacy policy and the terms of use. Same header and footer as every page.
 import Base from './Base.astro';
+import { page } from '../i18n/page';
 interface Props { title: string; description: string; updated: string }
 const { title, description, updated } = Astro.props;
+const { t } = page(Astro);
 ---
 <Base title={title} description={description}>
   <section class="band legal-band"><div class="wrap">
     <article class="legal">
-      <p class="meta">Lead Desk · Last updated {updated}</p>
+      <p class="meta">{t('Lead Desk · Last updated {date}', { date: updated })}</p>
       <h1>{title}</h1>
       <slot />
     </article>

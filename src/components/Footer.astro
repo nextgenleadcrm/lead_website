@@ -3,30 +3,31 @@
 import { PAGES, SITE } from '../lib/site';
 import { LINE } from '../lib/iso';
 import WhatsAppButton from './WhatsAppButton.astro';
-const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+import { page } from '../i18n/page';
+const { t, to, here } = page(Astro);
 const demo = here === '/demo';
 ---
 <footer class="on-sign">
   <div class="wrap">
     {!demo && <div class="desk" id="end">
-      <h2>See it with your own numbers</h2>
+      <h2>{t('See it with your own numbers')}</h2>
       <div>
-        <p>In 30 minutes we show you Lead Desk with your numbers, your team and the questions your customers ask.</p>
-        <a class="btn" href="/demo">Book a demo</a>
+        <p>{t('In 30 minutes we show you Lead Desk with your numbers, your team and the questions your customers ask.')}</p>
+        <a class="btn" href={to('/demo')}>{t('Book a demo')}</a>
         <span class="wa-desk"><WhatsAppButton /></span>
       </div>
     </div>}
-    <nav class="board" aria-label="Directory">
+    <nav class="board" aria-label={t('Directory')}>
       {PAGES.map((p) => (
-        <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>
-          <strong>{p.name}</strong><span>{p.says}</span>
+        <a href={to(p.href)} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>
+          <strong>{t(p.name)}</strong><span>{t(p.says)}</span>
         </a>
       ))}
     </nav>
     <div class="foot">
-      <p>Lead Desk is made and run by {SITE.company}. <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
-      <p><a href="/privacy">Privacy policy</a> <a href="/terms">Terms of use</a> <a href={SITE.app} target="_blank" rel="noopener noreferrer">Sign in</a></p>
-      <p class="legal">WhatsApp and Meta are trademarks of Meta Platforms, Inc. Lead Desk uses the WhatsApp Business Platform and is not made or endorsed by Meta. Names, numbers and messages on this site are examples.</p>
+      <p>{t('Lead Desk is made and run by {company}.', { company: SITE.company })} <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p><a href={to('/privacy')}>{t('Privacy policy')}</a> <a href={to('/terms')}>{t('Terms of use')}</a> <a href={SITE.app} target="_blank" rel="noopener noreferrer">{t('Sign in')}</a></p>
+      <p class="legal">{t('WhatsApp and Meta are trademarks of Meta Platforms, Inc. Lead Desk uses the WhatsApp Business Platform and is not made or endorsed by Meta. Names, numbers and messages on this site are examples.')}</p>
     </div>
   </div>
 </footer>
@@ -34,7 +35,7 @@ const demo = here === '/demo';
   footer { background: var(--sign); padding-block: clamp(56px, 8vw, 100px) 40px; }
   .desk { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px 64px; align-items: end; background: var(--marigold); color: var(--ink); border-radius: 16px; padding: clamp(28px, 5vw, 60px); margin-bottom: clamp(48px, 7vw, 84px); }
   .desk p { font-size: 1.25rem; line-height: 1.45; margin-bottom: 22px; }
-  .desk .btn { background: var(--sign); color: #fff; }
+  .desk .btn { background: var(--sign); color: #fff; vertical-align: middle; }
   .desk .btn:hover { background: var(--sign-2); }
   .desk .wa-desk { margin-left: 12px; }
   .desk .wa-desk :global(.chat) { min-height: 52px; }

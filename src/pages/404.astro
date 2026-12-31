@@ -6,6 +6,6 @@ import { deadEndScene } from '../lib/scenes';
 <Base title="Page not found" description="This page does not exist.">
   <Opening title="This corridor ends here" scene={deadEndScene()}>
     The page you followed is not on our plan. The front door is one click away, and the directory below lists every room.
-    <a slot="actions" class="btn" href="/">Go to the front door</a>
+    <Fragment slot="actions"><a class="btn" href="/">Go to the front door</a><a class="btn plain" href="/hi/" lang="hi" hreflang="hi-IN">हिन्दी में पढ़ें</a></Fragment>
   </Opening>
 </Base>

@@ -1,10 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import Opening from '../components/Opening.astro';
-import WhoGets from '../components/WhoGets.astro';
-import { teamScene } from '../lib/scenes';
-import queue from '../assets/shots/queue.png';
+import Base from '../../layouts/Base.astro';
+import Opening from '../../components/Opening.astro';
+import WhoGets from '../../components/WhoGets.astro';
+import { teamScene } from '../../lib/scenes';
+import { shot } from '../../i18n/shots';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, lang, within } = page(Astro);
 const what = [
   ['The customer comes back within 30 days', 'The lead goes to the person who helped them last time, if that person is free.', 'teal'],
   ['Nobody replies in five minutes', 'It moves to the next person on the team. After two moves it stays where it is and a manager gets an alert.', 'rose'],
@@ -20,39 +23,39 @@ const setup = [
   ['Doctors', 'For clinics: their departments, days and visit times.'], ['First reply', 'The questions a new customer is asked.'], ['Try it', 'Write to your own number and watch the lead arrive.'],
 ];
 ---
-<Base title="How it works" description="See how Lead Desk chooses who answers each customer: the team of the number, who is on shift, who is least busy, and what happens after five minutes without a reply.">
-  <Opening title="Who gets the message, and why" scene={teamScene()}>
-    Every number has its own team. A new message goes to the person on that team who is on shift and has the fewest open leads. Nobody has to share them out.
+<Base title={t('How it works')} description={t('See how Lead Desk chooses who answers each customer: the team of the number, who is on shift, who is least busy, and what happens after five minutes without a reply.')}>
+  <Opening title={t('Who gets the message, and why')} scene={within(teamScene)}>
+    {t('Every number has its own team. A new message goes to the person on that team who is on shift and has the fewest open leads. Nobody has to share them out.')}
   </Opening>
 
   <section class="band try"><div class="wrap">
-    <h2>Change the team and see who gets it</h2>
+    <h2>{t('Change the team and see who gets it')}</h2>
     <WhoGets />
   </div></section>
 
   <section class="band"><div class="wrap split">
     <div>
-      <h2>When everyone is busy</h2>
-      <p class="lead">The lead goes to the queue and keeps its place. As soon as someone on that team is free, it is theirs.</p>
+      <h2>{t('When everyone is busy')}</h2>
+      <p class="lead">{t('The lead goes to the queue and keeps its place. As soon as someone on that team is free, it is theirs.')}</p>
       <ul class="facts">
-        <li>The one who has waited longest goes first.</li>
-        <li>At a clinic, a possible emergency goes to the front.</li>
-        <li>After ten minutes in the queue, a manager gets an alert.</li>
-        <li>Nobody is given more than their limit, for open leads or for new leads in an hour.</li>
+        <li>{t('The one who has waited longest goes first.')}</li>
+        <li>{t('At a clinic, a possible emergency goes to the front.')}</li>
+        <li>{t('After ten minutes in the queue, a manager gets an alert.')}</li>
+        <li>{t('Nobody is given more than their limit, for open leads or for new leads in an hour.')}</li>
       </ul>
     </div>
-    <div class="monitor"><Image src={queue} alt="The Queue page of Lead Desk with waiting leads, example data" widths={[600, 1000, 1600]} sizes="(max-width: 900px) 92vw, 640px" /></div>
+    <div class="monitor"><Image src={shot('queue', lang)} alt={t('The Queue page of Lead Desk with waiting leads, example data')} widths={[600, 1000, 1600]} sizes="(max-width: 900px) 92vw, 640px" /></div>
   </div></section>
 
   <section class="band on-sign"><div class="wrap">
-    <h2>And what if…</h2>
-    <dl>{what.map(([q, a, c]) => <div style={`--c:var(--${c})`}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+    <h2>{t('And what if…')}</h2>
+    <dl>{what.map(([q, a, c]) => <div style={`--c:var(--${c})`}><dt>{t(q)}</dt><dd>{t(a)}</dd></div>)}</dl>
   </div></section>
 
   <section class="band"><div class="wrap">
-    <h2>Nine steps to set it up</h2>
-    <p class="lead under">The app walks your administrator through them in this order and ticks off what is done.</p>
-    <ol>{setup.map(([t, s]) => <li><h3>{t}</h3><p>{s}</p></li>)}</ol>
+    <h2>{t('Nine steps to set it up')}</h2>
+    <p class="lead under">{t('The app walks your administrator through them in this order and ticks off what is done.')}</p>
+    <ol>{setup.map(([h, p]) => <li><h3>{t(h)}</h3><p>{t(p)}</p></li>)}</ol>
   </div></section>
 </Base>
 <style>

@@ -1,5 +1,7 @@
 /** Puts the assistant's playground on the page: asking, the pages it knows, the time of day, and the dot on the line. The rules are in assistant.ts. */
-import { ASKS, outcome, type DocId, type Lang, type Outcome } from './assistant.ts';
+import { language, t } from '../i18n/live.ts';
+import type { Lang } from '../i18n/t.ts';
+import { ASKS, outcome, type DocId, type Outcome } from './assistant.ts';
 import { fullScreen, scrollSteps } from './court.ts';
 import { esc } from './phone/view.ts';
 
@@ -28,19 +30,19 @@ export function play(root: HTMLElement): void {
     all<HTMLButtonElement>('[data-ask]').forEach((b) => {
       const done = asked.has(b.dataset.ask!);
       b.classList.toggle('done', done); b.setAttribute('aria-current', b.dataset.ask === at ? 'step' : 'false');
-      b.querySelector('.hide')!.textContent = done ? ', asked' : '';
+      b.querySelector('.hide')!.textContent = done ? t(', asked') : '';
     });
-    $('[data-count]').textContent = next ? `${asked.size} of ${ASKS.length} asked` : `All ${ASKS.length} asked`;
+    $('[data-count]').textContent = next ? t('{n} of {all} asked', { n: asked.size, all: ASKS.length }) : t('All {n} asked', { n: ASKS.length });
     const draft = $('[data-draft]');
-    draft.textContent = next ? next.text[lang] : 'All sent. Choose one to ask again.'; draft.lang = next ? lang : 'en';
+    draft.textContent = next ? next.text[lang] : t('All sent. Choose one to ask again.'); draft.lang = next ? lang : language();
     send.disabled = !next; send.classList.toggle('spent', !next); send.querySelector('.round')!.classList.toggle('ring', Boolean(next));
     afresh.hidden = !asked.size;
     const doc = !shift && ASKS.find((a) => a.id === now)?.doc;
     all<HTMLElement>('[data-page]').forEach((l) => l.classList.toggle('used', l.dataset.page === doc));
   }
   function drawDesk(o?: Outcome) {
-    const other = `<li><b>${shift ? 'Neha Pillai' : 'Leena Thomas'}</b><span class="chip">New</span></li>`, who = ASKS.find((a) => a.id === now)?.who;
-    const mine = o ? `<li class="mine"><b>${esc(who!)}</b><span class="chip ${o.door}">${o.chip}</span><small>${esc(o.note)}</small></li>` : '';
+    const other = `<li><b>${t(shift ? 'Neha Pillai' : 'Leena Thomas')}</b><span class="chip">${t('New')}</span></li>`, who = ASKS.find((a) => a.id === now)?.who;
+    const mine = o ? `<li class="mine"><b>${esc(t(who!))}</b><span class="chip ${o.door}">${o.chip}</span><small>${esc(o.note)}</small></li>` : '';
     desk.innerHTML = o?.first ? mine + other : other + mine;
     if (o && !still) desk.querySelector('.mine')!.animate([{ transform: `translateY(${o.first ? 40 : 10}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1.1)' });
   }
@@ -50,7 +52,7 @@ export function play(root: HTMLElement): void {
   function run() {
     const had = document.activeElement === swap;
     drop(); light(null); drawList(); drawDesk(); swap.hidden = true; thread.innerHTML = '';
-    if (!now) { say(intro[0], shift ? 'It is 10:14 and Asha is at the desk. Press send on the phone, and watch where your message goes.' : intro[1]); return; }
+    if (!now) { say(intro[0], shift ? t('It is 10:14 and Asha is at the desk. Press send on the phone, and watch where your message goes.') : intro[1]); return; }
     const a = ASKS.find((x) => x.id === now)!, o = outcome(now, { lang, shift, docs });
     put(bubble(a.text[lang], true));
     after(250, () => { if (o.reply && o.door !== 'alarm') put('<p class="msg typing" aria-hidden="true"><i></i><i></i><i></i></p>'); fly(o.door); });
@@ -58,7 +60,7 @@ export function play(root: HTMLElement): void {
       thread.querySelector('.typing')?.remove(); light(o.door); say(o.h, o.p);
       if (o.reply) put(bubble(o.reply.join('\n\n')));
       drawDesk(o);
-      if (o.swap) { swap.textContent = o.swap === 'night' ? 'Back to the night' : o.swap.text; swap.hidden = false; if (had) swap.focus({ preventScroll: true }); }
+      if (o.swap) { swap.textContent = o.swap === 'night' ? t('Back to the night') : o.swap.text; swap.hidden = false; if (had) swap.focus({ preventScroll: true }); }
     });
   }
   function fly(door: string) {

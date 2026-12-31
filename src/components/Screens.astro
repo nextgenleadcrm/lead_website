@@ -1,27 +1,25 @@
 ---
 // Real pictures of the app (npm run shots), one at a time.
 import { Image } from 'astro:assets';
-import inbox from '../assets/shots/inbox.png';
-import queue from '../assets/shots/queue.png';
-import week from '../assets/shots/appointments-week.png';
-import team from '../assets/shots/team.png';
-import kpis from '../assets/shots/kpis.png';
+import { page } from '../i18n/page';
+import { shot } from '../i18n/shots';
+const { t, lang } = page(Astro);
 const tabs = [
-  { id: 'inbox', name: 'Inbox', img: inbox, says: 'Each person sees their own leads, and how long is left to reply.' },
-  { id: 'queue', name: 'Queue', img: queue, says: 'What waits when everyone is busy, by number and by waiting time.' },
-  { id: 'visits', name: 'Appointments', img: week, says: 'Who is booked, and when. Here it is a clinic’s week, with its doctors.' },
-  { id: 'team', name: 'Team', img: team, says: 'Who is online, who is on a break and who is getting full.' },
-  { id: 'kpis', name: 'Reports', img: kpis, says: 'First reply time, missed calls returned, and how many leads were won.' },
+  { id: 'inbox', name: 'Inbox', img: 'inbox', says: 'Each person sees their own leads, and how long is left to reply.' },
+  { id: 'queue', name: 'Queue', img: 'queue', says: 'What waits when everyone is busy, by number and by waiting time.' },
+  { id: 'visits', name: 'Appointments', img: 'appointments-week', says: 'Who is booked, and when. Here it is a clinic’s week, with its doctors.' },
+  { id: 'team', name: 'Team', img: 'team', says: 'Who is online, who is on a break and who is getting full.' },
+  { id: 'kpis', name: 'Reports', img: 'kpis', says: 'First reply time, missed calls returned, and how many leads were won.' },
 ];
 ---
 <div class="screens" id="screens">
-  <div class="tabs" role="tablist" aria-label="Screens of Lead Desk">
-    {tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`pane-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>)}
+  <div class="tabs" role="tablist" aria-label={t('Screens of Lead Desk')}>
+    {tabs.map((x, i) => <button role="tab" id={`tab-${x.id}`} aria-controls={`pane-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t(x.name)}</button>)}
   </div>
-  {tabs.map((t, i) => (
-    <div role="tabpanel" id={`pane-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i > 0}>
-      <p>{t.says}</p>
-      <div class="monitor"><Image src={t.img} alt={`The ${t.name} page of Lead Desk with example data`} widths={[720, 1200, 1800, 2400]} sizes="(max-width: 1300px) 92vw, 1180px" quality={82} loading={i ? 'lazy' : 'eager'} /></div>
+  {tabs.map((x, i) => (
+    <div role="tabpanel" id={`pane-${x.id}`} aria-labelledby={`tab-${x.id}`} hidden={i > 0}>
+      <p>{t(x.says)}</p>
+      <div class="monitor"><Image src={shot(x.img, lang)} alt={t('The {page} page of Lead Desk, example data', { page: t(x.name) })} widths={[720, 1200, 1800, 2400]} sizes="(max-width: 1300px) 92vw, 1180px" quality={82} loading={i ? 'lazy' : 'eager'} /></div>
     </div>
   ))}
 </div>

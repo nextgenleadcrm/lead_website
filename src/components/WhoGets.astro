@@ -2,25 +2,27 @@
 // "Who gets it?": the visitor sets each person's state and sees the choice explained. The rule is src/lib/routing.ts.
 import { DESKS } from '../lib/floor';
 import { figure } from '../lib/scenes';
+import { page } from '../i18n/page';
+const { t } = page(Astro);
 const STATES = [['online', 'Online'], ['break', 'Break'], ['off', 'Off shift']];
 ---
 <form class="board" id="board" autocomplete="off">
   <fieldset class="ask">
-    <legend>A customer writes to</legend>
-    <label><input type="radio" name="number" value="0" checked /><span>Sales</span></label>
-    <label><input type="radio" name="number" value="1" /><span>Service</span></label>
-    <label><input type="radio" name="number" value="2" /><span>Phone line</span></label>
+    <legend>{t('A customer writes to')}</legend>
+    <label><input type="radio" name="number" value="0" checked /><span>{t('Sales')}</span></label>
+    <label><input type="radio" name="number" value="1" /><span>{t('Service')}</span></label>
+    <label><input type="radio" name="number" value="2" /><span>{t('Phone line')}</span></label>
   </fieldset>
   <ul>
     {DESKS.map((d, i) => (
       <li data-i={i}>
         <span class="fig" set:html={figure(d.look)} />
-        <b>{d.name}</b>
-        <fieldset class="state"><legend class="sr">{d.name} is</legend>
-          {STATES.map(([v, t]) => <label><input type="radio" name={`s${i}`} value={v} checked={v === 'online'} /><span>{t}</span></label>)}
+        <b>{t(d.name)}</b>
+        <fieldset class="state"><legend class="sr">{t('{name} is', { name: t(d.name) })}</legend>
+          {STATES.map(([v, name]) => <label><input type="radio" name={`s${i}`} value={v} checked={v === 'online'} /><span>{t(name)}</span></label>)}
         </fieldset>
-        <label class="load"><span><output>{d.load}</output> of 20 open leads</span><input type="range" name={`l${i}`} min="0" max="20" value={d.load} /></label>
-        <label class="knows"><input type="checkbox" name="known" value={i} /><span>Helped this customer last week</span></label>
+        <label class="load"><span><Fragment set:html={t('{n} of 20 open leads', { n: `<output>${d.load}</output>` })} /></span><input type="range" name={`l${i}`} min="0" max="20" value={d.load} /></label>
+        <label class="knows"><input type="checkbox" name="known" value={i} /><span>{t('Helped this customer last week')}</span></label>
         <p class="why"></p>
       </li>
     ))}
@@ -28,14 +30,15 @@ const STATES = [['online', 'Online'], ['break', 'Break'], ['off', 'Off shift']];
   <p class="result" aria-live="polite"></p>
 </form>
 <script>
+  import { t } from '../i18n/live';
   import { choose, type Rep, type Why } from '../lib/routing';
   import { DESKS } from '../lib/floor';
   const form = document.getElementById('board') as HTMLFormElement;
   const rows = [...form.querySelectorAll('li')];
-  const NUMBERS = ['Sales', 'Service', 'the phone line'];
+  const NUMBERS = ['Sales', 'Service', 'the phone line'].map((n) => t(n));
   function draw() {
     const f = new FormData(form), number = +f.get('number')!, known = f.get('known');
-    const reps: Rep[] = DESKS.map((d, i) => ({ name: d.name, numbers: d.numbers, max: 20, load: +f.get(`l${i}`)!, state: f.get(`s${i}`) as Rep['state'] }));
+    const reps: Rep[] = DESKS.map((d, i) => ({ name: t(d.name), numbers: d.numbers, max: 20, load: +f.get(`l${i}`)!, state: f.get(`s${i}`) as Rep['state'] }));
     const { winner, why } = choose(reps, number, known === null ? null : +known);
     const returning = winner !== null && why[winner] === 'returning';
     const text: Record<Why, string> = {
@@ -45,12 +48,12 @@ const STATES = [['online', 'Online'], ['break', 'Break'], ['off', 'Off shift']];
     rows.forEach((li, i) => {
       li.classList.toggle('win', i === winner);
       li.classList.toggle('out', why[i] === 'number');
-      li.querySelector('.why')!.textContent = text[why[i]];
+      li.querySelector('.why')!.textContent = t(text[why[i]]);
       li.querySelector('output')!.textContent = String(reps[i].load);
     });
     form.querySelector('.result')!.textContent = winner === null
-      ? `Nobody on ${NUMBERS[number]} can take it now. The lead waits in the queue and goes to the first person who is free.`
-      : `${reps[winner].name} gets it and has five minutes to reply.`;
+      ? t('Nobody on {number} can take it now. The lead waits in the queue and goes to the first person who is free.', { number: NUMBERS[number] })
+      : t('{name} gets it and has five minutes to reply.', { name: reps[winner].name });
   }
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;

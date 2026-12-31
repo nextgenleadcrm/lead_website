@@ -24,6 +24,28 @@ npm run preview    # http://localhost:5301, the built site
 | The phone on `/mobile-app` | `src/lib/phone/`: people and messages in `data.ts`, what a tap does in `model.ts`, the screens in `view.ts`; styles in `src/components/Phone.astro` |
 | Who gets a lead in the two demos | `src/lib/routing.ts`; keep it equal to crmservice's routing rules |
 
+## English and Hindi
+
+Every page is made twice from one file in `src/pages/[...lang]/`: `/product` and `/hi/product`. The English text stays in the page and is the key:
+
+```astro
+const { t, to } = page(Astro);
+<a href={to('/demo')}>{t('Book a demo')}</a>
+```
+
+- **Changing or adding a text:** put its Hindi in `src/i18n/hi.ts`, or in `src/i18n/hi-live.ts` when a script in the browser writes it (the demos, both
+  playgrounds, the form). A missing one stops the build and is named. With something filled in: `t('{name} is back.', { name })`.
+- **Words of the app** follow the app's own Hindi, `lead_webapp/src/i18n/hi`.
+- **Privacy policy and terms** are whole documents in `src/legal/`, one per language. Change both.
+- **Pictures of the app** in Hindi: `npm run shots -- --hi`, `npm run shots:mobile -- <folder> --hi`, `npm run shots:preview -- hi`.
+- The alerts on a locked phone stay in English, because the app sends them in English only.
+
+```bash
+npm test                               # also plays both playgrounds in Hindi and fails on any English left over
+npm run check:hi                       # needs npm run dev; every Hindi page in Chrome at four sizes (about 25 s)
+npm run check:phone -- --hi            # the phone, by every stop, in Hindi; check:ai takes --hi too
+```
+
 ## The assistant on /ai-assistant
 
 No AI runs on the page. The questions, the replies and where each message goes are in `src/lib/assistant.ts`, after the real guardrails (plan 21).

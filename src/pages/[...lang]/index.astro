@@ -1,23 +1,27 @@
 ---
 import { Image } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import LiveFloor from '../components/LiveFloor.astro';
-import Enquiry from '../components/Enquiry.astro';
-import Corridor from '../components/Corridor.astro';
-import Screens from '../components/Screens.astro';
-import Trail from '../components/Trail.astro';
-import { BUSINESSES } from '../lib/businesses';
-import { nightScene } from '../lib/scenes';
-import appInbox from '../assets/shots/app-inbox.png';
-import appLead from '../assets/shots/app-lead.png';
+import Base from '../../layouts/Base.astro';
+import LiveFloor from '../../components/LiveFloor.astro';
+import Enquiry from '../../components/Enquiry.astro';
+import Corridor from '../../components/Corridor.astro';
+import Screens from '../../components/Screens.astro';
+import Trail from '../../components/Trail.astro';
+import { BUSINESSES } from '../../lib/businesses';
+import { nightScene } from '../../lib/scenes';
+import { shot } from '../../i18n/shots';
+import { tAll } from '../../i18n/t';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, to, lang, within } = page(Astro);
+const kinds = within(() => tAll(BUSINESSES));
 ---
-<Base title="Lead Desk: every customer message finds its desk" description="Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the right person on your team. If nobody replies in five minutes, it moves on.">
+<Base title={t('Lead Desk: every customer message finds its desk')} description={t('Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the right person on your team. If nobody replies in five minutes, it moves on.')}>
   <section class="hero wrap">
     <div class="text">
-      <h1>Every customer message finds its desk</h1>
-      <p class="lead">Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the least busy person who can answer it.</p>
-      <div class="actions"><a class="btn" href="/demo">Book a demo</a><button class="btn plain" type="button" data-try>Send a test message</button></div>
-      <fieldset class="kinds"><legend>Show it for</legend>{BUSINESSES.map((b, i) => <label><input type="radio" name="business" value={b.id} checked={i === 0} /><span>{b.short}</span></label>)}</fieldset>
+      <h1>{t('Every customer message finds its desk')}</h1>
+      <p class="lead">{t('Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the least busy person who can answer it.')}</p>
+      <div class="actions"><a class="btn" href={to('/demo')}>{t('Book a demo')}</a><button class="btn plain" type="button" data-try>{t('Send a test message')}</button></div>
+      <fieldset class="kinds"><legend>{t('Show it for')}</legend>{kinds.map((b, i) => <label><input type="radio" name="business" value={b.id} checked={i === 0} /><span>{b.short}</span></label>)}</fieldset>
     </div>
     <LiveFloor />
   </section>
@@ -26,21 +30,21 @@ import appLead from '../assets/shots/app-lead.png';
     <Trail />
     <section class="band" data-turn>
       <div class="wrap">
-        <h2 class="head">From hello to a sale</h2>
+        <h2 class="head">{t('From hello to a sale')}</h2>
         <Enquiry />
       </div>
     </section>
 
     <section class="band on-sign" data-turn>
       <div class="wrap">
-        <h2 class="head">Nobody waits behind a busy colleague</h2>
+        <h2 class="head">{t('Nobody waits behind a busy colleague')}</h2>
         <Corridor />
       </div>
     </section>
 
     <section class="band" data-turn>
       <div class="wrap">
-        <h2 class="head">One place for the whole front desk</h2>
+        <h2 class="head">{t('One place for the whole front desk')}</h2>
         <Screens />
       </div>
     </section>
@@ -48,11 +52,11 @@ import appLead from '../assets/shots/app-lead.png';
     <section class="band after" data-turn>
       <div class="wrap">
         <div class="night on-sign">
-          <div class="pic" set:html={nightScene()} />
+          <div class="pic" set:html={within(nightScene)} />
           <div class="words">
-            <h2>At night, a careful assistant</h2>
-            <p>It answers from your own documents, says that it is automated, and calls a person when a question needs one. Its rules are written for clinics and hospitals today.</p>
-            <a class="btn plain" href="/ai-assistant">Meet the AI assistant</a>
+            <h2>{t('At night, a careful assistant')}</h2>
+            <p>{t('It answers from your own documents, says that it is automated, and calls a person when a question needs one. Its rules are written for clinics and hospitals today.')}</p>
+            <a class="btn plain" href={to('/ai-assistant')}>{t('Meet the AI assistant')}</a>
           </div>
         </div>
       </div>
@@ -62,13 +66,13 @@ import appLead from '../assets/shots/app-lead.png';
       <div class="wrap">
         <div class="pocket">
           <div class="words">
-            <h2>On the move, the same desk</h2>
-            <p>New leads ring on your team’s phones. The alert never shows a customer’s name or message.</p>
-            <a class="btn plain" href="/mobile-app">See the mobile app</a>
+            <h2>{t('On the move, the same desk')}</h2>
+            <p>{t('New leads ring on your team’s phones. The alert never shows a customer’s name or message.')}</p>
+            <a class="btn plain" href={to('/mobile-app')}>{t('See the mobile app')}</a>
           </div>
           <div class="phones">
-            <div class="handset"><Image src={appInbox} alt="The inbox in the mobile app" widths={[300, 600]} sizes="260px" /></div>
-            <div class="handset"><Image src={appLead} alt="A conversation in the mobile app" widths={[300, 600]} sizes="260px" /></div>
+            <div class="handset"><Image src={shot('app-inbox', lang)} alt={t('The inbox in the mobile app')} widths={[300, 600]} sizes="260px" /></div>
+            <div class="handset"><Image src={shot('app-lead', lang)} alt={t('A conversation in the mobile app')} widths={[300, 600]} sizes="260px" /></div>
           </div>
         </div>
       </div>

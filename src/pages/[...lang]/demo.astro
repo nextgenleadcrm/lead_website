@@ -1,8 +1,13 @@
 ---
-import Base from '../layouts/Base.astro';
-import { BUSINESSES } from '../lib/businesses';
-import { SITE } from '../lib/site';
-import { receptionScene } from '../lib/scenes';
+import Base from '../../layouts/Base.astro';
+import { BUSINESSES } from '../../lib/businesses';
+import { SITE } from '../../lib/site';
+import { receptionScene } from '../../lib/scenes';
+import { tAll } from '../../i18n/t';
+import { both, page } from '../../i18n/page';
+export const getStaticPaths = both;
+const { t, within } = page(Astro);
+const kinds = within(() => tAll(BUSINESSES));
 const asks = [
   ['Does it fit my kind of business?', 'If customers write or call before they buy, book or visit, yes. Two parts are made for clinics today: the booking calendar, which calls the people you book “doctors”, and the AI assistant.'],
   ['Can we keep our WhatsApp number?', 'Yes, if it is yours and can be connected to the WhatsApp Business Platform. We check it with you before anything changes.'],
@@ -12,36 +17,37 @@ const asks = [
   ['How long does it take to start?', 'The setup has nine steps. How long it takes depends mostly on how fast Meta approves your number and templates.'],
 ];
 ---
-<Base title="Book a demo" description="Tell us about your business and see Lead Desk with your own numbers and questions in 30 minutes.">
+<Base title={t('Book a demo')} description={t('Tell us about your business and see Lead Desk with your own numbers and questions in 30 minutes.')}>
   <section class="wrap top">
     <div class="text">
-      <h1>Book a demo</h1>
-      <p class="lead">Tell us a little about your business. In 30 minutes we show you Lead Desk with your numbers and the questions your customers ask.</p>
-      <div class="pic" set:html={receptionScene()} />
+      <h1>{t('Book a demo')}</h1>
+      <p class="lead">{t('Tell us a little about your business. In 30 minutes we show you Lead Desk with your numbers and the questions your customers ask.')}</p>
+      <div class="pic" set:html={within(receptionScene)} />
     </div>
     <form id="demo" data-to={SITE.email}>
-      <label>Your name<input name="name" autocomplete="name" required /></label>
-      <label>Business name<input name="business" autocomplete="organization" required /></label>
-      <label>Branches<select name="branches"><option>One</option><option>2 to 5</option><option>More than 5</option></select></label>
-      <label>Phone or WhatsApp<input name="phone" type="tel" autocomplete="tel" required /></label>
-      <label>What you do<select name="kind">{BUSINESSES.map((b) => <option>{b.name}</option>)}<option>Something else</option></select></label>
-      <label>What would you like to see? <span class="opt">Optional</span><textarea name="note" rows="4"></textarea></label>
-      <button class="btn" type="submit">Write the email</button>
-      <p class="small" id="note">This opens your email app with the details filled in. Nothing is sent until you press send there.</p>
+      <label>{t('Your name')}<input name="name" autocomplete="name" required /></label>
+      <label>{t('Business name')}<input name="business" autocomplete="organization" required /></label>
+      <label>{t('Branches')}<select name="branches"><option>{t('One')}</option><option>{t('2 to 5')}</option><option>{t('More than 5')}</option></select></label>
+      <label>{t('Phone or WhatsApp')}<input name="phone" type="tel" autocomplete="tel" required /></label>
+      <label>{t('What you do')}<select name="kind">{kinds.map((b) => <option>{b.name}</option>)}<option>{t('Something else')}</option></select></label>
+      <label>{t('What would you like to see?')} <span class="opt">{t('Optional')}</span><textarea name="note" rows="4"></textarea></label>
+      <button class="btn" type="submit">{t('Write the email')}</button>
+      <p class="small" id="note">{t('This opens your email app with the details filled in. Nothing is sent until you press send there.')}</p>
       <div id="details" class="details" hidden>
-        <label>Your details, to copy if no email app opened<textarea id="details-text" rows="7" readonly></textarea></label>
-        <button class="btn plain" type="button" id="copy">Copy details</button>
+        <label>{t('Your details, to copy if no email app opened')}<textarea id="details-text" rows="7" readonly></textarea></label>
+        <button class="btn plain" type="button" id="copy">{t('Copy details')}</button>
         <p class="small" id="copied" role="status"></p>
       </div>
-      {SITE.whatsapp && <a class="btn plain" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">Write on WhatsApp</a>}
+      {SITE.whatsapp && <a class="btn plain" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer">{t('Write on WhatsApp')}</a>}
     </form>
   </section>
   <section class="band"><div class="wrap">
-    <h2>Before you ask</h2>
-    <div class="asks">{asks.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <h2>{t('Before you ask')}</h2>
+    <div class="asks">{asks.map(([q, a]) => <details><summary>{t(q)}</summary><p>{t(a)}</p></details>)}</div>
   </div></section>
 </Base>
 <script>
+  import { t } from '../../i18n/live';
   const form = document.getElementById('demo') as HTMLFormElement;
   const details = document.getElementById('details')!;
   const detailsText = document.getElementById('details-text') as HTMLTextAreaElement;
@@ -50,21 +56,21 @@ const asks = [
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(form), v = (k: string) => String(f.get(k) ?? '').trim();
-    const body = `Name: ${v('name')}\nBusiness: ${v('business')}\nKind: ${v('kind')}\nPhone: ${v('phone')}\nBranches: ${v('branches')}\n\n${v('note')}`;
-    const subject = `Lead Desk demo for ${v('business')}`;
-    detailsText.value = `Subject: ${subject}\n\n${body}`;
+    const body = `${t('Name')}: ${v('name')}\n${t('Business')}: ${v('business')}\n${t('Kind')}: ${v('kind')}\n${t('Phone')}: ${v('phone')}\n${t('Branches')}: ${v('branches')}\n\n${v('note')}`;
+    const subject = t('Lead Desk demo for {business}', { business: v('business') });
+    detailsText.value = `${t('Subject')}: ${subject}\n\n${body}`;
     details.hidden = false;
     copied.textContent = '';
-    document.getElementById('note')!.textContent = `Your email app should open now. If nothing opens, copy the details below and send them to ${form.dataset.to}.`;
+    document.getElementById('note')!.textContent = t('Your email app should open now. If nothing opens, copy the details below and send them to {email}.', { email: form.dataset.to! });
     location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(detailsText.value);
-      copied.textContent = `Copied. Paste them into an email to ${form.dataset.to}.`;
+      copied.textContent = t('Copied. Paste them into an email to {email}.', { email: form.dataset.to! });
     } catch {
       detailsText.select();
-      copied.textContent = 'Select the text above and copy it.';
+      copied.textContent = t('Select the text above and copy it.');
     }
   });
 </script>

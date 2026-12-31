@@ -2,32 +2,40 @@
 // The menu is an overhead sign: a panel that hangs from the top of the window on two rods.
 import { PAGES, SITE } from '../lib/site';
 import { LINE } from '../lib/iso';
-const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+import { page } from '../i18n/page';
+const { t, to, hi, here, in: also } = page(Astro);
+// The same page in the other language. A page that was not found has none, so it leads to the home page.
+const other = here === '/404' ? '/hi/' : hi ? also.en : also.hi;
+const swap = { href: other, lang: hi ? 'en' : 'hi', hreflang: hi ? 'en-IN' : 'hi-IN', name: hi ? 'English' : 'हिन्दी' };
 const menu = PAGES.filter((p) => p.href !== '/security');
 ---
 <header class="sign on-sign">
   <i class="rod"></i><i class="rod right"></i>
   <div class="panel">
-    <a class="logo" href="/" aria-label="Lead Desk, home">
+    <a class="logo" href={to('/')} aria-label={t('Lead Desk, home')}>
       <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M5 5h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 6v-6H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#ffb81c"/><path d="M9.5 14.6l4.6 4.4 8.6-9" fill="none" stroke="#07343a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Lead Desk</span>
     </a>
-    <nav class="wide" aria-label="Main">
-      {menu.map((p) => <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{p.name}</a>)}
+    <nav class="wide" aria-label={t('Main')}>
+      {menu.map((p) => <a href={to(p.href)} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{t(p.name)}</a>)}
     </nav>
-    <a class="signin" href={SITE.app} target="_blank" rel="noopener noreferrer">Sign in</a>
-    <a class="btn demo" href="/demo">Book a demo</a>
+    <a class="swap" href={swap.href} lang={swap.lang} hreflang={swap.hreflang}>{swap.name}</a>
+    <a class="signin" href={SITE.app} target="_blank" rel="noopener noreferrer">{t('Sign in')}</a>
+    <a class="btn demo" href={to('/demo')}>{t('Book a demo')}</a>
     <details class="menu">
-      <summary>Menu</summary>
-      <nav aria-label="All pages">
-        {PAGES.map((p) => <a href={p.href} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{p.name}</a>)}
-        <a href="/demo" style={`--c:${LINE.marigold}`}>Book a demo</a>
-        <a href={SITE.app} target="_blank" rel="noopener noreferrer" style="--c:#fff">Sign in</a>
+      <summary>{t('Menu')}</summary>
+      <nav aria-label={t('All pages')}>
+        <a class="tongue" href={swap.href} lang={swap.lang} hreflang={swap.hreflang} style={`--c:${LINE.rose}`}>{hi ? 'Read in English' : 'हिन्दी में पढ़ें'}</a>
+        {PAGES.map((p) => <a href={to(p.href)} aria-current={here === p.href ? 'page' : undefined} style={`--c:${LINE[p.line]}`}>{t(p.name)}</a>)}
+        <a href={to('/demo')} style={`--c:${LINE.marigold}`}>{t('Book a demo')}</a>
+        <a href={SITE.app} target="_blank" rel="noopener noreferrer" style="--c:#fff">{t('Sign in')}</a>
       </nav>
     </details>
   </div>
 </header>
 <script>
+  // Changing the language stays at the same place of the page
+  document.querySelectorAll<HTMLAnchorElement>('.swap, .tongue').forEach((a) => a.addEventListener('click', () => { a.hash = location.hash; }));
   // Close the phone menu with Escape or a tap outside it
   const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
@@ -41,10 +49,10 @@ const menu = PAGES.filter((p) => p.href !== '/security');
   .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.45rem; font-weight: 680; font-stretch: 82%; white-space: nowrap; }
   .logo span { padding-top: 4px; }
   .wide { display: flex; gap: 4px; margin-inline: auto; }
-  .wide a, .signin { color: #fff; text-decoration: none; padding: 9px 12px 5px; font-size: 1.06rem; font-weight: 500; white-space: nowrap; }
+  .wide a, .signin, .swap { color: #fff; text-decoration: none; padding: 9px 12px 5px; font-size: 1.06rem; font-weight: 500; white-space: nowrap; }
   .wide a { box-shadow: inset 0 -4px 0 -1px transparent; border-bottom: 4px solid transparent; }
   .wide a:hover, .wide a[aria-current] { border-bottom-color: var(--c); }
-  .signin:hover { text-decoration: underline; }
+  .signin:hover, .swap:hover { text-decoration: underline; }
   .demo { min-height: 46px; padding-inline: 18px; font-size: 1.06rem; white-space: nowrap; }
   .menu { display: none; }
   summary { list-style: none; cursor: pointer; min-height: 46px; display: flex; align-items: center; padding: 4px 12px 0; font-weight: 600; border: 2px solid #4d787b; border-radius: 8px; }
@@ -53,7 +61,7 @@ const menu = PAGES.filter((p) => p.href !== '/security');
   .menu nav a { color: #fff; text-decoration: none; padding: 13px 14px 10px; font-size: 1.25rem; font-weight: 560; border-left: 7px solid var(--c); margin-block: 3px; }
   .menu nav a[aria-current] { background: var(--sign-2); }
   @media (max-width: 1080px) {
-    .wide, .signin { display: none; }
+    .wide, .signin, .swap { display: none; }
     .menu { display: block; }
     .demo { margin-left: auto; }
     .panel { gap: 10px; padding-left: 14px; }

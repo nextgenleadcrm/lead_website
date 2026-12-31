@@ -2,20 +2,24 @@
 // The hero: a small front office the visitor can play with. The signs over the doors follow the business the visitor chooses (name=business). The rule is src/lib/routing.ts, the drawing is src/lib/iso.ts.
 import { DESKS, DOORS, floorScene } from '../lib/floor';
 import { LINE } from '../lib/iso';
+import { page } from '../i18n/page';
+const { t, within } = page(Astro);
+const names = DESKS.map((d) => t(d.name));
 ---
 <div class="live" id="live">
-  <div class="stage" set:html={floorScene()} />
+  <div class="stage" set:html={within(floorScene)} />
   <div class="panel">
-    <p class="say" id="say" aria-live="polite">Each painted line is one of your numbers. It leads to the people who answer it.</p>
+    <p class="say" id="say" aria-live="polite">{t('Each painted line is one of your numbers. It leads to the people who answer it.')}</p>
     <div class="buttons">
-      {DOORS.map((d, i) => <button type="button" data-send={i} style={`--c:${LINE[d.line]}`}>{d.call ? 'Call the phone line' : `Write to ${d.label}`}</button>)}
+      {DOORS.map((d, i) => <button type="button" data-send={i} style={`--c:${LINE[d.line]}`}>{d.call ? t('Call the phone line') : t('Write to {number}', { number: t(d.label) })}</button>)}
     </div>
-    <p class="hint">Tap {DESKS.map((d) => d.name).slice(0, -1).join(', ')} or {DESKS.at(-1)!.name} to send them on a break. The number over each person is their open leads.</p>
-    <label class="switch"><input type="checkbox" id="silent" /><span>First person doesn’t reply</span></label>
+    <p class="hint">{t('Tap {names} or {last} to send them on a break. The number over each person is their open leads.', { names: names.slice(0, -1).join(', '), last: names.at(-1)! })}</p>
+    <label class="switch"><input type="checkbox" id="silent" /><span>{t('First person doesn’t reply')}</span></label>
   </div>
 </div>
 
 <script>
+  import { t, tAll } from '../i18n/live';
   import { choose, type Rep } from '../lib/routing';
   import { BUSINESSES } from '../lib/businesses';
   import { at } from '../lib/iso';
@@ -27,9 +31,9 @@ import { LINE } from '../lib/iso';
   const say = document.getElementById('say')!;
   const silent = document.getElementById('silent') as HTMLInputElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const labels = DOORS.map((d) => d.label);
-  const NAMES = ['Asha', 'Imran', 'Leela', 'Farah', 'Arjun', 'Sunita', 'Joseph', 'Kavita'];
-  const reps: Rep[] = DESKS.map((d) => ({ name: d.name, load: d.load, max: 20, state: 'online', numbers: d.numbers }));
+  const labels = DOORS.map((d) => t(d.label));
+  const NAMES = ['Asha', 'Imran', 'Leela', 'Farah', 'Arjun', 'Sunita', 'Joseph', 'Kavita'].map((n) => t(n));
+  const reps: Rep[] = DESKS.map((d) => ({ name: t(d.name), load: d.load, max: 20, state: 'online', numbers: d.numbers }));
   const parts = DESKS.map((_, i) => {
     const g = svg.querySelector<SVGGElement>(`[data-rep="${i}"]`)!;
     return { g, num: g.querySelector('.num')!, clock: g.querySelector<SVGCircleElement>('.clock')! };
@@ -41,13 +45,13 @@ import { LINE } from '../lib/iso';
     reps.forEach((r, i) => {
       const { g, num } = parts[i];
       const away = r.state === 'break';
-      num.textContent = away ? 'Break' : String(r.load);
+      num.textContent = away ? t('Break') : String(r.load);
       g.classList.toggle('away', away);
       g.setAttribute('aria-pressed', String(away));
-      g.setAttribute('aria-label', away ? `${r.name}, on a break. Bring back.` : `${r.name}, ${r.load} open leads. Send on a break.`);
+      g.setAttribute('aria-label', away ? t('{name}, on a break. Bring back.', { name: r.name }) : t('{name}, {n} open leads. Send on a break.', { name: r.name, n: r.load }));
     });
   }
-  const list = (names: string[]) => names.join(names.length > 2 ? ', ' : ' and ');
+  const list = (names: string[]) => names.join(names.length > 2 ? ', ' : t(' and '));
 
   /** Moves a bubble along floor points */
   function walk(token: SVGGElement, points: Pt[]): Promise<void> {
@@ -87,18 +91,18 @@ import { LINE } from '../lib/iso';
   async function send(number: number, noReply = silent.checked) {
     if (busy >= 5) return;
     busy++;
-    const door = DOORS[number], who = NAMES[sent++ % NAMES.length], verb = door.call ? 'calls' : 'writes to';
+    const door = DOORS[number], who = NAMES[sent++ % NAMES.length];
     const token = (svg.querySelector(door.call ? '#tpl-call' : '#tpl-text') as SVGGElement).cloneNode(true) as SVGGElement;
     token.removeAttribute('id');
     token.querySelector('path')!.setAttribute('fill', door.color);
     layer.append(token);
     let from: Pt[] | null = null, tried: number[] = [];
-    say.textContent = `${who} ${verb} ${door.call ? 'the phone line' : labels[number]}.`;
+    say.textContent = door.call ? t('{who} calls the phone line.', { who }) : t('{who} writes to {number}.', { who, number: labels[number] });
     for (;;) {
       const { winner } = choose(reps, number, null, tried);
       const team = reps.map((r, i) => ({ r, i })).filter(({ r }) => r.numbers.includes(number));
       if (winner === null) {
-        say.textContent = `${list(team.map(({ r }) => r.name))} can’t take it now, so ${who} keeps a place in the queue. Bring someone back and it goes to them.`;
+        say.textContent = t('{names} can’t take it now, so {who} keeps a place in the queue. Bring someone back and it goes to them.', { names: list(team.map(({ r }) => r.name)), who });
         await walk(token, from ? [from[0], SEATS] : [[0.5, door.y], [1.1, door.y], [1.1, SEATS[1]], SEATS]);
         await new Promise<void>((r) => waiting.push(r));
         from = [SEATS]; tried = [];
@@ -108,24 +112,24 @@ import { LINE } from '../lib/iso';
       if (!tried.length) {
         const others = team.filter(({ i }) => i !== winner);
         const other = others[0]?.r;
-        say.textContent = other?.state === 'break' ? `${other.name} is on a break, so ${who}’s message goes to ${rep.name}.`
-          : `${rep.name} has ${rep.load} open leads and ${other?.name} has ${other?.load}, so ${rep.name} gets it.`;
+        say.textContent = other?.state === 'break' ? t('{other} is on a break, so {who}’s message goes to {name}.', { other: other.name, who, name: rep.name })
+          : t('{name} has {n} open leads and {other} has {m}, so {name} gets it.', { name: rep.name, n: rep.load, other: other?.name ?? '', m: other?.load ?? 0 });
       }
       rep.load++;
       await walk(token, routeTo(number, winner, from));
       draw();
       if (noReply && !tried.length && team.some(({ r, i }) => i !== winner && r.state === 'online')) {
-        say.textContent = `${rep.name} has five minutes to reply. The clock is running.`;
+        say.textContent = t('{name} has five minutes to reply. The clock is running.', { name: rep.name });
         await runClock(winner, 1, 3000);
         rep.load--; draw();
         tried = [winner]; from = [[DESKS[winner].x, 3.05]];
         const next = choose(reps, number, null, tried).winner;
-        say.textContent = next === null ? `No reply from ${rep.name}.` : `No reply in five minutes, so it moves to ${reps[next].name}. ${who} doesn’t have to ask again.`;
+        say.textContent = next === null ? t('No reply from {name}.', { name: rep.name }) : t('No reply in five minutes, so it moves to {name}. {who} doesn’t have to ask again.', { name: reps[next].name, who });
         continue;
       }
       await runClock(winner, 0.35, 1500);
       token.innerHTML = svg.querySelector('#tpl-done')!.innerHTML;
-      say.textContent = `${rep.name} ${door.call ? 'picks up' : 'replies'} in time. ${who} stays with ${rep.name} from now on.`;
+      say.textContent = t(door.call ? '{name} picks up in time. {who} stays with {name} from now on.' : '{name} replies in time. {who} stays with {name} from now on.', { name: rep.name, who });
       await wait(1400);
       token.remove();
       busy--;
@@ -138,7 +142,7 @@ import { LINE } from '../lib/iso';
     touched = true;
     const r = reps[i];
     r.state = r.state === 'break' ? 'online' : 'break';
-    say.textContent = r.state === 'break' ? `${r.name} is on a break and gets no new leads.` : `${r.name} is back.`;
+    say.textContent = r.state === 'break' ? t('{name} is on a break and gets no new leads.', { name: r.name }) : t('{name} is back.', { name: r.name });
     draw();
     if (r.state === 'online') release();
   }
@@ -147,13 +151,13 @@ import { LINE } from '../lib/iso';
   // Another business: its own signs, the same rule
   document.querySelectorAll<HTMLInputElement>('[name=business]').forEach((r) => r.addEventListener('change', () => {
     touched = true;
-    const b = BUSINESSES.find((x) => x.id === r.value)!;
+    const b = tAll(BUSINESSES.find((x) => x.id === r.value)!);
     b.doors.forEach((name, i) => {
       labels[i] = name;
       svg.querySelector(`[data-door="${i}"] text`)!.textContent = name;
-      live.querySelector(`[data-send="${i}"]`)!.textContent = `Write to ${name}`;
+      live.querySelector(`[data-send="${i}"]`)!.textContent = t('Write to {number}', { number: name });
     });
-    say.textContent = `${b.name} might have a number for ${b.doors[0].toLowerCase()} and one for ${b.doors[1].toLowerCase()}. Send a message to one of them.`;
+    say.textContent = t('{business} might have a number for {a} and one for {b}. Send a message to one of them.', { business: b.name, a: b.doors[0].toLowerCase(), b: b.doors[1].toLowerCase() });
   }));
   live.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((b) => b.addEventListener('click', () => { touched = true; void send(+b.dataset.send!); }));
   parts.forEach(({ g }, i) => {
@@ -172,7 +176,7 @@ import { LINE } from '../lib/iso';
     await wait(900);
     if (!touched) await send(1, true);
     await wait(1600);
-    if (!touched) say.textContent = 'Your turn. Send a message, or give someone a break.';
+    if (!touched) say.textContent = t('Your turn. Send a message, or give someone a break.');
   }, { threshold: 0.3 }).observe(live.querySelector(".stage")!);
 </script>
 

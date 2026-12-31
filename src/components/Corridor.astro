@@ -2,6 +2,8 @@
 // The five-minute rule as a corridor: the visitor drags the waiting message from desk to desk.
 import type { Look } from '../lib/iso';
 import { figure } from '../lib/scenes';
+import { page } from '../i18n/page';
+const { t } = page(Astro);
 const people: { name: string; at: string; look: Look }[] = [
   { name: 'Meera', at: '0:00', look: { style: 'bun', shirt: '#2f6fed', skin: '#c48a5e' } },
   { name: 'Rahul', at: '5:00', look: { style: 'short', shirt: '#0f8b80', skin: '#a86c44' } },
@@ -10,29 +12,30 @@ const people: { name: string; at: string; look: Look }[] = [
 ];
 ---
 <div class="corridor" id="corridor" style="--p:.28">
-  <div class="big"><output id="clock" for="minutes">4:12</output><p id="state" aria-live="polite">Meera has 48 seconds left to reply.</p></div>
+  <div class="big"><output id="clock" for="minutes">4:12</output><p id="state" aria-live="polite">{t('Meera has 48 seconds left to reply.')}</p></div>
   <div class="hall">
-    <ul>{people.map((p, i) => <li data-i={i}><span class="fig" set:html={figure(p.look)} /><b>{p.name}</b><span>{p.at}</span></li>)}</ul>
+    <ul>{people.map((p, i) => <li data-i={i}><span class="fig" set:html={figure(p.look)} /><b>{t(p.name)}</b><span>{p.at}</span></li>)}</ul>
     <div class="rail"><i></i></div>
-    <input id="minutes" type="range" min="0" max="960" step="4" value="252" aria-label="Minutes since the customer wrote" />
+    <input id="minutes" type="range" min="0" max="960" step="4" value="252" aria-label={t('Minutes since the customer wrote')} />
   </div>
-  <p class="small">Drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.</p>
+  <p class="small">{t('Drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.')}</p>
 </div>
 <script>
+  import { t } from '../i18n/live';
   const root = document.getElementById('corridor')!;
   const input = root.querySelector('input')!, clock = document.getElementById('clock')!, state = document.getElementById('state')!;
   const items = [...root.querySelectorAll('li')];
-  const NAMES = ['Meera', 'Rahul', 'Sana'];
+  const NAMES = ['Meera', 'Rahul', 'Sana'].map((n) => t(n));
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function draw() {
     const s = +input.value, i = Math.min(3, Math.floor(s / 300)), left = 300 - (s % 300);
     root.style.setProperty('--p', String(s / 960));
     clock.textContent = mmss(s);
     items.forEach((li, n) => { li.classList.toggle('on', n === i || (i === 3 && n === 2)); li.classList.toggle('past', n < i && !(i === 3 && n === 2)); });
-    const time = left >= 60 ? `${Math.floor(left / 60)} min ${left % 60 ? `${left % 60} s` : ''}`.trim() : `${left} seconds`;
-    state.textContent = i === 0 ? `Meera has ${time} left to reply.`
-      : i < 3 ? `${NAMES[i - 1]} did not reply, so ${NAMES[i]} has it now, with ${time} left.`
-        : 'Two moves and no reply. The lead stays with Sana, and Priya gets an alert.';
+    const time = left < 60 ? t('{s} seconds', { s: left }) : left % 60 ? t('{m} min {s} s', { m: Math.floor(left / 60), s: left % 60 }) : t('{m} min', { m: left / 60 });
+    state.textContent = i === 0 ? t('Meera has {time} left to reply.', { time })
+      : i < 3 ? t('{a} did not reply, so {b} has it now, with {time} left.', { a: NAMES[i - 1], b: NAMES[i], time })
+        : t('Two moves and no reply. The lead stays with Sana, and Priya gets an alert.');
     input.setAttribute('aria-valuetext', `${mmss(s)}. ${state.textContent}`);
   }
   input.addEventListener('input', draw);
