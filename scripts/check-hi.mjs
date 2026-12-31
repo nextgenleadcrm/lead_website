@@ -14,7 +14,7 @@ if (dir) await mkdir(dir, { recursive: true });
 
 /** Runs in the page: every text and label that is still English */
 const leftovers = () => {
-  const FINE = /Lead Desk|WhatsApp Business Platform|WhatsApp|Meta Platforms, Inc\.|Meta|Google Tag Manager|Google Analytics|Google|Cloudflare Web Analytics|JavaScript|Android|iPhone|iOS|Apple|Expo|Exotel|Excel|CSV|STOP|KPIs|SLA|BHK|\bAC\b|\bAI\b|\bIT\b|\bIST\b|LD-2041|Knowva Systems|\S+@\S+|\b[ap]m\b/g;
+  const FINE = /Lead Desk|WhatsApp Business Platform|WhatsApp|Meta Platforms, Inc\.|Meta|Google Tag Manager|Google Analytics|Google|Cloudflare Web Analytics|JavaScript|Android|iPhone|iOS|Apple|Expo|Exotel|Excel|CSV|STOP|KPIs|SLA|IVR|BHK|\bAC\b|\bAI\b|\bIT\b|\bIST\b|LD-2041|Knowva Systems|\S+@\S+|\b[ap]m\b/g;
   const out = [], look = (text, where) => { const m = text.replace(FINE, '').match(/[A-Za-z]{2,}/g); if (m) out.push(`${where}: ${text.trim().slice(0, 70)}`); };
   const english = (el) => { const l = el.closest('[lang]')?.lang ?? ''; return !l.startsWith('hi'); }; // marked as another language on purpose
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

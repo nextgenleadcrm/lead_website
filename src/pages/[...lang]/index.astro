@@ -18,8 +18,10 @@ const kinds = within(() => tAll(BUSINESSES));
 <Base title={t('Lead Desk: every customer message finds its desk')} description={t('Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the right person on your team. If nobody replies in five minutes, it moves on.')}>
   <section class="hero wrap">
     <div class="text">
-      <h1>{t('Every customer message finds its desk')}</h1>
-      <p class="lead">{t('Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the least busy person who can answer it.')}</p>
+      <h1>{t('Stop Losing Leads. Start Converting Customers.')}</h1>
+      <p class="lead">{t('One platform to manage WhatsApp enquiries, IVR calls, team assignments and customer follow-ups.')}</p>
+      <ul class="points"><li>{t('Manage Every Enquiry')}</li><li>{t('Respond Faster')}</li><li>{t('Track Your Team')}</li></ul>
+      <div class="cta"><p>{t('See how Lead Desk works for your business.')}</p><p>{t('Book a personalised 30-minute demonstration.')}</p></div>
       <div class="actions"><a class="btn" href={to('/demo')}>{t('Book a demo')}</a><button class="btn plain" type="button" data-try>{t('Send a test message')}</button></div>
       <fieldset class="kinds"><legend>{t('Show it for')}</legend>{kinds.map((b, i) => <label><input type="radio" name="business" value={b.id} checked={i === 0} /><span>{b.short}</span></label>)}</fieldset>
     </div>
@@ -84,6 +86,13 @@ const kinds = within(() => tAll(BUSINESSES));
   .text { display: grid; gap: 26px; position: relative; z-index: 2; margin-right: -80px; padding-bottom: 20px; pointer-events: none; }
   .text > * { pointer-events: auto; justify-self: start; }
   .text .lead { max-width: 20.5em; }
+  .hero h1 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+  .points { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; font-weight: 600; max-width: 24em; }
+  .points li { position: relative; padding-left: 16px; }
+  .points li::before { content: ''; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--sign); }
+  .cta { display: grid; gap: 2px; }
+  .cta p:first-child { font-weight: 600; }
+  .cta p + p { color: var(--soft); }
   .kinds { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 560px; position: relative; }
   .kinds legend { float: left; padding: 3px 8px 0 0; font-weight: 560; color: var(--soft); }
   .kinds label { position: relative; }

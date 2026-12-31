@@ -18,10 +18,11 @@ const people: { name: string; at: string; look: Look }[] = [
     <div class="rail"><i></i></div>
     <input id="minutes" type="range" min="0" max="960" step="4" value="252" aria-label={t('Minutes since the customer wrote')} />
   </div>
-  <p class="small">{t('Drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.')}</p>
+  <p class="small">{t('Scroll down, or drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.')}</p>
 </div>
 <script>
   import { t } from '../i18n/live';
+  import { scrollSteps } from '../lib/court.ts';
   const root = document.getElementById('corridor')!;
   const input = root.querySelector('input')!, clock = document.getElementById('clock')!, state = document.getElementById('state')!;
   const items = [...root.querySelectorAll('li')];
@@ -38,7 +39,15 @@ const people: { name: string; at: string; look: Look }[] = [
         : t('Two moves and no reply. The lead stays with Sana, and Priya gets an alert.');
     input.setAttribute('aria-valuetext', `${mmss(s)}. ${state.textContent}`);
   }
-  input.addEventListener('input', draw);
+  // Scrolling down past the corridor moves the message to the next desk, one every 120 px, as in the other playgrounds.
+  // Dragging the slider ends that for good: the reader has chosen.
+  const takeOver = scrollSteps(root, () => {
+    const s = +input.value;
+    if (s >= 900) return;
+    input.value = String((Math.floor(s / 300) + 1) * 300);
+    draw();
+  });
+  input.addEventListener('input', () => { takeOver(); draw(); });
   draw();
 </script>
 <style>

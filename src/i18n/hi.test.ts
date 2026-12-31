@@ -11,7 +11,7 @@ import { HI_LIVE } from './hi-live.ts';
 import { gaps, t, tAll, use } from './t.ts';
 
 /** Names of products and services, words the app itself keeps in English, its alerts (PushType), and Vikas, who writes in English */
-const FINE = /Lead Desk|WhatsApp Business Platform|WhatsApp|Meta Platforms, Inc\.|Meta|Google Tag Manager|Google Analytics|Cloudflare Web Analytics|JavaScript|Android|iPhone|Exotel|Excel|CSV|STOP|Lead_Desk|KPIs|SLA|BHK|\bAC\b|\bAI\b|\bIT\b|IST|LD-2041|New lead|Reply within 5 minutes\.|\b[ap]m\b|\{\w+\}|<[^>]*>/g;
+const FINE = /Lead Desk|WhatsApp Business Platform|WhatsApp|Meta Platforms, Inc\.|Meta|Google Tag Manager|Google Analytics|Cloudflare Web Analytics|JavaScript|Android|iPhone|Exotel|Excel|CSV|STOP|Lead_Desk|KPIs|SLA|IVR|BHK|\bAC\b|\bAI\b|\bIT\b|IST|LD-2041|New lead|Reply within 5 minutes\.|\b[ap]m\b|\{\w+\}|<[^>]*>/g;
 const vikas = Object.values(KINDS).map((k) => k.queue.find((q) => q.id === 'vikas')!.text);
 const english = (html: string) => {
   let text = html.replace(/<[^>]*?(?:aria-label|placeholder)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]*>/g, ' ').replace(/&#?\w+;/g, ' ');

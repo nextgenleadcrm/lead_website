@@ -30,10 +30,15 @@ export const HI: Record<string, string> = {
   'A painted line that ends in the middle of an empty corridor. A visitor stands at its end.': 'खाली गलियारे के बीच में खत्म होती एक रंगी हुई लाइन। उसके सिरे पर एक आगंतुक खड़ा है।',
 
   // Home
+  'Stop Losing Leads. Start Converting Customers.': 'लीड न खोएँ। ग्राहक बनाना शुरू करें।',
+  'One platform to manage WhatsApp enquiries, IVR calls, team assignments and customer follow-ups.': 'एक ही जगह से WhatsApp पूछताछ, IVR कॉल, टीम को लीड सौंपना और ग्राहकों के फ़ॉलो-अप संभालें।',
+  'Manage Every Enquiry': 'हर पूछताछ संभालें',
+  'Respond Faster': 'तेज़ी से जवाब दें',
+  'Track Your Team': 'अपनी टीम पर नज़र रखें',
+  'See how Lead Desk works for your business.': 'देखें कि Lead Desk आपके बिज़नेस के लिए कैसे काम करता है।',
+  'Book a personalised 30-minute demonstration.': 'आपके अपने लिए 30 मिनट का डेमो बुक करें।',
   'Lead Desk: every customer message finds its desk': 'Lead Desk: हर ग्राहक का संदेश सही डेस्क तक',
   'Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the right person on your team. If nobody replies in five minutes, it moves on.': 'Lead Desk आपके बिज़नेस नंबरों पर आए WhatsApp संदेश और कॉल आपकी टीम के सही सदस्य को देता है। पाँच मिनट में जवाब न मिले, तो लीड आगे बढ़ जाती है।',
-  'Every customer message finds its desk': 'हर ग्राहक का संदेश सही डेस्क तक',
-  'Lead Desk takes the WhatsApp messages and calls on your business numbers and gives each one to the least busy person who can answer it.': 'आपके बिज़नेस नंबरों पर जो भी WhatsApp संदेश या कॉल आए, Lead Desk उसे जवाब दे सकने वाले सबसे कम व्यस्त सदस्य को देता है।',
   'Send a test message': 'टेस्ट संदेश भेजें', 'Show it for': 'इसके लिए देखें',
   'From hello to a sale': 'नमस्ते से बिक्री तक', 'Nobody waits behind a busy colleague': 'कोई साथी व्यस्त हो, तो भी ग्राहक नहीं रुकता', 'One place for the whole front desk': 'पूरे फ़्रंट डेस्क के लिए एक जगह',
   'At night, a careful assistant': 'रात में, एक सावधान असिस्टेंट', 'It answers from your own documents, says that it is automated, and calls a person when a question needs one. Its rules are written for clinics and hospitals today.': 'यह आपके अपने दस्तावेज़ों से जवाब देता है, बताता है कि यह ऑटोमेटेड है, और जहाँ ज़रूरत हो वहाँ टीम को बुलाता है। इसके नियम अभी क्लिनिक और अस्पतालों के लिए लिखे गए हैं।', 'Meet the AI assistant': 'AI असिस्टेंट से मिलें',
@@ -53,7 +58,7 @@ export const HI: Record<string, string> = {
   'Sofa, three-seater, grey': 'सोफ़ा, 3 सीटर, ग्रे', '1 piece, to Thane West': '1 नग, ठाणे पश्चिम',
 
   // The corridor and the screens
-  'Meera has 48 seconds left to reply.': 'जवाब के लिए मीरा के पास 48 सेकंड बचे हैं।', 'Drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.': 'संदेश को लाइन पर खिसकाएँ। पहला जवाब घड़ी रोक देता है, और लीड जवाब देने वाले के पास ही रहती है।', 'Minutes since the customer wrote': 'ग्राहक का संदेश आए कितने मिनट हुए', 'Priya, manager': 'प्रिया, मैनेजर',
+  'Meera has 48 seconds left to reply.': 'जवाब के लिए मीरा के पास 48 सेकंड बचे हैं।', 'Scroll down, or drag the message along the line. The first reply stops the clock and the lead stays with whoever sent it.': 'नीचे स्क्रॉल करें, या संदेश को लाइन पर खिसकाएँ। पहला जवाब घड़ी रोक देता है, और लीड जवाब देने वाले के पास ही रहती है।', 'Minutes since the customer wrote': 'ग्राहक का संदेश आए कितने मिनट हुए', 'Priya, manager': 'प्रिया, मैनेजर',
   'Screens of Lead Desk': 'Lead Desk की स्क्रीन', Reports: 'रिपोर्ट', 'The {page} page of Lead Desk, example data': 'Lead Desk का {page} पेज, उदाहरण के डेटा के साथ',
   'Each person sees their own leads, and how long is left to reply.': 'हर किसी को अपनी लीड दिखती हैं, और जवाब के लिए बचा समय भी।', 'What waits when everyone is busy, by number and by waiting time.': 'जब सब व्यस्त हों तब कौन रुका है: नंबर के हिसाब से और इंतज़ार के हिसाब से।', 'Who is booked, and when. Here it is a clinic’s week, with its doctors.': 'किसका समय कब का है। यहाँ एक क्लिनिक का हफ़्ता है, उसके डॉक्टरों के साथ।', 'Who is online, who is on a break and who is getting full.': 'कौन ऑनलाइन है, कौन ब्रेक पर है और किसका काम भर रहा है।', 'First reply time, missed calls returned, and how many leads were won.': 'पहले जवाब का समय, कितनी छूटी कॉल पर वापस कॉल हुई, और कितनी लीड ग्राहक बनीं।',
 
