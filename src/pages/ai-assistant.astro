@@ -1,21 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import Opening from '../components/Opening.astro';
-import AskAI from '../components/AskAI.astro';
+import Assistant from '../components/Assistant.astro';
 import { nightScene } from '../lib/scenes';
 ---
 <Base title="AI assistant" description="Lead Desk’s AI assistant answers from your own documents when nobody is on shift, and hands over to a person when it should. It is ready for clinics and hospitals today.">
   <Opening title="An assistant that knows when to stop" scene={nightScene()} night>
     When nobody is on shift, it answers from the documents you gave it. When a question needs a person, it says so and calls one. It is ready for clinics and hospitals today.
+    <a slot="actions" class="btn" href="#try">Go to the playground</a>
   </Opening>
 
-  <section class="band"><div class="wrap">
-    <h2>Four messages at a quarter past ten</h2>
-    <p class="lead">Here it works for a clinic, where a wrong answer costs the most. Choose what the patient writes. These are examples of how it is built to behave; the clinic’s documents decide the real words.</p>
-    <AskAI />
+  <section class="yard" id="try"><div class="wrap">
+    <div class="intro"><h2>Be the patient for a minute</h2><p class="lead">Write to a clinic as a patient would, and see where each message goes. The replies are written examples of how it is built to behave: no AI runs on this page.</p></div>
+    <Assistant />
   </div></section>
 
-  <section class="band rules"><div class="wrap pair">
+  <section class="band"><div class="wrap pair">
     <div>
       <h2>It will</h2>
       <ul class="facts" style="--line:var(--teal)">
@@ -36,7 +36,7 @@ import { nightScene } from '../lib/scenes';
     </div>
   </div></section>
 
-  <section class="band"><div class="wrap pair">
+  <section class="band help"><div class="wrap pair">
     <div>
       <h2>Help for your team, too</h2>
       <p class="lead">“Draft with AI” writes a reply into the box for the person who has the lead. They read it, change it and send it. It never sends by itself.</p>
@@ -58,9 +58,8 @@ import { nightScene } from '../lib/scenes';
 </Base>
 <style>
   .then { display: grid; gap: 24px; justify-items: start; }
-  .wrap > .lead { margin: 18px 0 40px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; }
+  .help { background: var(--paper); }
   .pair h2 { margin-bottom: 26px; }
-  .rules { background: var(--paper); }
   @media (max-width: 860px) { .pair { grid-template-columns: 1fr; } }
 </style>

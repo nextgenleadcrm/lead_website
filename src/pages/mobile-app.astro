@@ -7,10 +7,10 @@ import { phoneScene } from '../lib/scenes';
 <Base title="Mobile app" description="Lead Desk on the phone: new leads ring, replies take a few taps, and an alert never shows a customer’s name or message. Android pilot now, iPhone later.">
   <Opening title="The front desk, in a pocket" scene={phoneScene()}>
     Your team gets new leads as an alert, replies from wherever they are and stays online with the app closed.
-    <a slot="actions" class="btn" href="#try">Try the app here</a>
+    <a slot="actions" class="btn" href="#try">Go to the playground</a>
   </Opening>
 
-  <section class="band walk" id="try"><div class="wrap"><h2>Every tap reaches somebody</h2><p class="lead">This phone works. It is a copy of the app with example data, so tap whatever you like. The phone beside it shows what the other person gets.</p><Phone /></div></section>
+  <section class="yard" id="try"><div class="wrap"><div class="intro"><h2>Every tap reaches somebody</h2><p class="lead">A working copy of the app with made-up customers. Tap anything you like: nothing here is real, and the second phone shows what the other person gets.</p></div><Phone /></div></section>
 
   <section class="band on-sign"><div class="wrap split">
     <div class="lock" aria-label="Example of an alert on a locked phone" role="img">
@@ -36,10 +36,6 @@ import { phoneScene } from '../lib/scenes';
   </div></section>
 </Base>
 <style>
-  /* One screen: the heading, the stops, the phone and the other end fit together; the next section follows below */
-  .walk { background: var(--paper); min-height: 100svh; display: flex; align-items: center; box-sizing: border-box; padding-block: clamp(16px, 3svh, 36px); }
-  .walk h2 { font-size: clamp(2.4rem, 4.6svh, 3.4rem); }
-  .walk .lead { margin: 12px 0 20px; }
   .split { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 48px clamp(40px, 8vw, 110px); align-items: center; }
   .split .lead { margin: 20px 0 28px; }
   .lock { background: linear-gradient(#1a6a72, #0f8b80); border-radius: 40px; border: 10px solid #021f23; padding: 60px 14px 150px; display: grid; gap: 10px; line-height: 1.3; }

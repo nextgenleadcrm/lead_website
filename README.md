@@ -24,7 +24,21 @@ npm run preview    # http://localhost:5301, the built site
 | The phone on `/mobile-app` | `src/lib/phone/`: people and messages in `data.ts`, what a tap does in `model.ts`, the screens in `view.ts`; styles in `src/components/Phone.astro` |
 | Who gets a lead in the two demos | `src/lib/routing.ts`; keep it equal to crmservice's routing rules |
 
+## The assistant on /ai-assistant
+
+No AI runs on the page. The questions, the replies and where each message goes are in `src/lib/assistant.ts`, after the real guardrails (plan 21).
+The fixed texts are crmservice's `AgentTexts`, word for word: **when they or the rules change there, change them here.** The taps are in
+`src/lib/assistant-play.ts`, the look in `src/components/Assistant.astro`.
+
+```bash
+npm test                               # the rules of both playgrounds
+npm run check:ai                       # needs npm run dev; every message, page and switch in Chrome at seven sizes (about 30 s)
+```
+
 ## The phone on /mobile-app
+
+It stands in a **playground**. The frame (sign board, court, tiles, full screen) is shared with `/ai-assistant`: `src/styles/court.css` and
+`src/lib/court.ts`. The inside of the phones is `src/styles/phone.css`.
 
 It is a copy of the mobile app with example data, not the app itself. **When a screen, a text or a rule of `lead_mobileapp` changes, change the
 copy too.** Then:

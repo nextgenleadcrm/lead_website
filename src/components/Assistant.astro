@@ -1,0 +1,139 @@
+---
+// The assistant's playground (docs/plans/39-website.md, section 10). The visitor is a patient writing at night. A line leaves the phone and
+// forks to three signs, and the message goes to one of them. What the assistant knows is on the floor: take a page away and ask again.
+// The rules and every text are in src/lib/assistant.ts; the frame is src/styles/court.css.
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { ASKS, DOCS } from '../lib/assistant';
+import { wallpaper } from '../lib/phone/wallpaper';
+import '../styles/court.css';
+import '../styles/phone.css';
+const face = `@font-face{font-family:"Inter App";src:url("${inter}") format("woff2");font-weight:100 900;font-display:swap}`;
+const doors = [
+  ['self', 'Replies itself', 'M4 5h16v11H11l-5 4v-4H4z'],
+  ['person', 'Calls a person', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'],
+  ['alarm', 'Raises the alarm', 'M6 17V11a6 6 0 0 1 12 0v6M3.5 17h17M10 21h4M12 2v3'],
+];
+---
+<style is:inline set:html={face}></style>
+<div class="court night" id="assistant" style={`--paper-chat:${wallpaper()}`}>
+  <div class="bar">
+    <p class="plate"><svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true"><path d="M2 8h8v8H2zM10 2h8v10h-8zM10 12h8v10h-8zM18 8h10v8H18z" /></svg>Playground</p>
+    <fieldset><legend>Time of day</legend><label><input type="radio" name="ai-shift" value="night" checked /><span>Night, nobody in</span></label><label><input type="radio" name="ai-shift" value="day" /><span>Day, Asha is in</span></label></fieldset>
+    <fieldset><legend>The patient writes in</legend><label><input type="radio" name="ai-lang" value="en" checked /><span>English</span></label><label><input type="radio" name="ai-lang" value="hi" /><span lang="hi">हिन्दी</span></label></fieldset>
+    <button type="button" class="wide" data-full><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" /><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6" /></svg><span>Full screen</span></button>
+  </div>
+  <div class="pitch"><div class="floor">
+    <div class="side">
+      <p class="things"><b>Things to ask</b><span data-count>0 of {ASKS.length} asked</span></p>
+      <ol class="stops">{ASKS.map((x, i) => <li><button type="button" data-ask={x.id} aria-current={i ? 'false' : 'step'}><svg class="nudge" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h28M22 2l8 7-8 7" /></svg><span class="mark" aria-hidden="true">{i + 1}</span><span>{x.name}<span class="hide"></span></span></button></li>)}</ol>
+      <fieldset class="folder">
+        <legend>What the assistant knows</legend>
+        <p class="things" aria-hidden="true"><b>What it knows</b><span>Tap to take away</span></p>
+        <div>{DOCS.map((d) => <label data-page={d.id}><input type="checkbox" name="ai-doc" value={d.id} checked /><span class="sheet"><i></i><i></i><b>{d.name}</b></span></label>)}</div>
+      </fieldset>
+      <button type="button" class="afresh" data-afresh hidden>Start again</button>
+    </div>
+    <div class="spot patient"><div class="ph" role="region" aria-label="The patient’s phone">
+      <header class="chat wa"><span class="face sm h2" aria-hidden="true">LR</span><span class="two"><b>Lake Road Clinic</b><small>Business account</small></span></header>
+      <div class="paper"><div class="scroll thread" data-thread tabindex="-1"></div>
+        <div class="box"><button type="button" class="shut" data-send><span class="field"><span data-draft>{ASKS[0].text.en}</span></span><span class="round go ring"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.500l7 3.5 3.5 7zM21 3 10 14" /></svg><span class="hide">Send</span></span></button></div>
+      </div>
+    </div></div>
+    <div class="ends">
+      <div class="doors" aria-hidden="true">
+        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none">{['16.67', '50', '83.33'].map((y, i) => <path data-line={doors[i][0]} d={`M0 50H22C62 50 38 ${y} 78 ${y}H100`} />)}</svg>
+        <i class="dot"></i>
+        {doors.map(([id, name, d]) => <p class={id} data-door={id}><svg viewBox="0 0 24 24" width="24" height="24"><path d={d} /></svg>{name}</p>)}
+      </div>
+      <div class="said" aria-live="polite"><h3 data-h>You are the patient</h3><p data-p>It is 22:14 and the clinic is closed. Press send on the phone, and watch where your message goes.</p><div class="acts"><button type="button" class="btn" data-swap hidden></button></div></div>
+      <div class="desk"><p>On the clinic’s screen</p><ul data-desk></ul></div>
+    </div>
+  </div></div>
+  <noscript><p>The playground needs JavaScript. The rules it shows are written out below.</p></noscript>
+</div>
+<script>
+  import { play } from '../lib/assistant-play';
+  play(document.getElementById('assistant')!);
+</script>
+<style>
+  .court { --gutter: clamp(40px, 4.6vw, 66px); transition: background-color .7s; }
+  .court :global(.bar), .spot::before { transition: background-color .7s; }
+  .night { --ground: var(--night); --ring: var(--night-2); --board: var(--night-board); --board-2: #16334d; --quiet: #cfdfeb; }
+  .floor { grid-template-columns: minmax(200px, 260px) 300px minmax(290px, 1fr); }
+  .stops button { min-height: clamp(35px, 4.7svh, 48px); }
+
+  /* Pages on the floor. One that is taken away leaves its outline. */
+  .folder { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+  .folder > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .folder label { position: relative; display: block; }
+  .folder input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .sheet { display: flex; flex-direction: column; gap: 5px; height: 78px; padding: 11px 9px 5px; background: #fff; color: var(--ink); border-radius: 4px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+  .sheet i { height: 4px; width: 70%; border-radius: 2px; background: var(--rule); }
+  .sheet i + i { width: 90%; }
+  .sheet b { margin-top: auto; font-size: .98rem; line-height: 1.08; font-stretch: 86%; font-weight: 640; }
+  .folder input:hover + .sheet { transform: translateY(-4px) rotate(-2deg); }
+  .folder input:not(:checked) + .sheet { background: none; color: #fff; clip-path: none; outline: 2px dashed #ffffff8c; outline-offset: -2px; transform: none; }
+  .folder input:not(:checked) + .sheet i { visibility: hidden; }
+  .folder label:has(:focus-visible) { outline: 3px solid var(--marigold); outline-offset: 3px; border-radius: 4px; }
+  .folder label.used::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 4px; border-radius: 2px; background: var(--marigold); }
+
+  .patient { background: #dce8ea; border-radius: 42px; padding: 9px; }
+  .patient .ph { border-radius: 33px; }
+  .patient :global(.msg) { white-space: pre-line; }
+  .ph .shut { width: 100%; }
+  .ph .shut .field { padding: 7px 14px; color: var(--tx); font-size: 13.5px; line-height: 1.3; }
+  .ph .shut.spent .field { color: var(--mu); }
+
+  .ends { display: flex; flex-direction: column; gap: 18px; }
+  .doors { position: relative; display: grid; gap: 9px; flex: none; }
+  .doors p { display: flex; align-items: center; gap: 13px; height: clamp(38px, 6svh, 54px); padding: 3px 16px 0; border-radius: 9px; border: 2.500px solid var(--line); font-size: 1.35rem; font-weight: 640; font-stretch: 86%; line-height: 1; color: var(--quiet); transition: background-color .2s, color .2s; }
+  .doors p svg { flex: none; margin-top: -3px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .doors .lit { color: #fff; border-color: transparent; background: var(--c); }
+  .self { --c: var(--teal); } .person { --c: var(--marigold); } .alarm { --c: var(--rose-ink); }
+  .doors .person.lit { color: var(--ink); }
+  .lines { position: absolute; right: 100%; top: 0; width: var(--gutter); max-width: none; height: 100%; overflow: visible; fill: none; stroke: #ffffff59; stroke-width: 9; }
+  .lines path { vector-effect: non-scaling-stroke; }
+  .lines :global(.lit) { stroke: var(--stroke); }
+  .lines [data-line=self] { --stroke: #2fb5a8; } .lines [data-line=person] { --stroke: var(--marigold); } .lines [data-line=alarm] { --stroke: #f2688a; }
+  .dot { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: #fff; border: 5px solid var(--marigold); opacity: 0; }
+  /* As tall as its longest text, so the clinic's screen below it stays where it is */
+  .court .ends .said { padding-top: 6px; min-height: 178px; }
+  .court .ends .acts { margin-top: 10px; }
+
+  .desk { flex: none; background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 12px 8px; }
+  .desk > p { font-size: .98rem; color: var(--soft); line-height: 1.2; padding-bottom: 4px; }
+  .desk :global(li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 7px 0 4px; border-top: 1px solid var(--rule); line-height: 1.25; }
+  .desk :global(b) { font-weight: 620; }
+  .desk :global(small) { font-size: .95rem; color: var(--soft); }
+  .desk :global(li small) { grid-column: 1 / -1; }
+  .desk :global(.chip) { font-size: .92rem; font-weight: 600; line-height: 1; padding: 6px 9px 3px; border-radius: 20px; background: var(--floor); color: var(--soft); }
+  .desk :global(.chip.self) { background: #dcf1ee; color: var(--teal-ink); } .desk :global(.chip.person) { background: #fff0cc; color: #6b4700; } .desk :global(.chip.alarm) { background: #fbe1e8; color: #98183b; }
+
+  @media (min-width: 1131px) and (max-height: 840px) {
+    .court .ends .said h3 { font-size: 1.6rem; } .court .ends .said p { margin-top: 5px; font-size: 1rem; line-height: 1.3; }
+    .court .ends .said { min-height: 146px; } .ends { gap: 12px; }
+    .court .stops button { min-height: 32px; padding: 0; } .court .mark { width: 28px; height: 28px; } .court .afresh { margin: 2px 0 0; min-height: 28px; padding: 0; }
+    .sheet { height: 48px; } .sheet i { display: none; } .folder { margin-top: 6px; } .side .things { margin-bottom: 5px; }
+    .desk :global(li:not(.mine)) { display: none; }
+  }
+  @media (max-width: 1130px) {
+    .floor { grid-template-columns: 300px minmax(260px, 1fr); }
+    .side { grid-column: 1 / 3; display: grid; }
+    .folder { max-width: 460px; }
+    .stops button { min-height: 80px; }
+    .court .ends .said { min-height: 0; }
+    .side .afresh { justify-self: start; }
+  }
+  @media (max-width: 760px) {
+    .ends { display: contents; }
+    .side { order: 0; } .doors { order: 1; } .patient { order: 2; } .court .said { order: 3; } .desk { order: 4; }
+    .folder { max-width: none; }
+    .doors { width: 100%; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .doors p { flex-direction: column; justify-content: center; gap: 4px; height: 62px; padding: 5px 4px 0; font-size: 1.02rem; text-align: center; }
+    .doors p svg { width: 20px; height: 20px; margin: 0; }
+    .lines, .dot { display: none; }
+    .court .patient { width: min(340px, 100%); height: min(560px, 100svh - 330px); min-height: 360px; }
+    .court .ends .said { padding-top: 14px; min-height: 142px; }
+    .desk { width: 100%; margin: 18px 0 24px; }
+  }
+</style>

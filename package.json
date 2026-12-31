@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev --port 8124",
     "build": "astro build",
-    "test": "node --test src/lib/phone/model.test.ts",
+    "test": "node --test src/lib/phone/model.test.ts src/lib/assistant.test.ts",
+    "check:ai": "node scripts/check-ai.mjs",
     "check:phone": "node scripts/check-phone.mjs",
     "preview": "astro preview --port 5301",
     "shots": "node scripts/capture-web.mjs",

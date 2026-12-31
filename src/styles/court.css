@@ -1,0 +1,134 @@
+/* The playground: a painted court under an overhead sign board, shared by the phone on /mobile-app and the assistant on /ai-assistant.
+   What there is to try is a hopscotch of numbered tiles. Full screen is the same court over the whole screen (--z enlarges it).
+   src/lib/court.ts has the full screen and the scroll steps. The grid of each playground is in its own component. */
+
+/* The section it stands in. One screen: the heading and the court fit together under the menu; the next section follows below */
+.yard { background: var(--paper); min-height: 100svh; padding-block: 98px 20px; scroll-margin-top: -110px; }
+.yard .intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 48px; align-items: center; margin-bottom: 16px; }
+.yard .intro h2 { font-size: clamp(2.2rem, 4.6svh, 3rem); }
+.yard .intro .lead { font-size: 1.125rem; line-height: 1.35; max-width: 36em; justify-self: end; }
+/* In the browsers with no full screen for a part of a page, the playground covers the page instead */
+.yard .wrap:has(.court.full) { z-index: 60; }
+html:has(.court.full) { overflow: hidden; }
+
+.court { --z: 1; --room: 294px; --tall: clamp(430px, calc((100svh - var(--room)) / var(--z)), 740px); --gutter: clamp(28px, 4vw, 62px); --line: rgb(255 255 255 / .3); --ground: var(--teal-ink); --ring: var(--court); --board: var(--sign); --board-2: var(--sign-2); --quiet: #d3e8e5; color: #fff; background: var(--ground); border-radius: 20px; overflow: clip; }
+.court .bar { background: var(--board); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 8px 10px; }
+.court .plate { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 14px 1px 12px; background: var(--marigold); color: var(--ink); border-radius: 10px; font-size: 1.4rem; font-weight: 680; font-stretch: 80%; line-height: 1; }
+.court .plate svg { margin-top: -4px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+.court .bar fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; gap: 2px; align-items: center; background: var(--board-2); border-radius: 10px; }
+.court legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+.court .bar label { position: relative; flex: none; }
+.court .bar input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.court .bar label span { display: grid; place-items: center; min-height: 44px; padding: 4px 12px 0; line-height: 1.2; font-size: 1.03rem; border-radius: 10px; font-weight: 580; }
+.court .bar input:hover + span { background: rgb(255 255 255 / .1); }
+.court .bar input:checked + span { background: #fff; color: var(--ink); }
+.court .bar input:focus-visible + span { outline: 3px solid var(--marigold); outline-offset: 2px; }
+.court .wide { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 2px 14px 0 12px; background: none; border: 2px solid #ffffff8c; border-radius: 10px; font-size: 1.03rem; font-weight: 620; line-height: 1.2; white-space: nowrap; }
+.court .wide:hover { background: #fff; color: var(--ink); }
+.court .wide span { padding-top: 2px; }
+.court .wide svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.court .wide:hover svg { transform: scale(1.12); }
+.court .wide .in, .court.full .wide .out { display: none; }
+.court.full .wide .in { display: inline; }
+.court:not(.on) .wide { visibility: hidden; }
+.court :is(.bar, .floor > .side, .acts) :focus-visible { outline-color: var(--marigold); }
+
+/* The lines of the court: its edge, the halfway line and the centre circle */
+.court .pitch { position: relative; isolation: isolate; padding: 24px 54px; }
+.court .pitch::before { content: ""; position: absolute; z-index: -2; inset: 11px; border: 3px solid var(--line); border-radius: 12px; }
+.court .floor { display: grid; column-gap: var(--gutter); align-items: start; zoom: var(--z); }
+.court .spot { position: relative; height: var(--tall); }
+.court .spot::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(100% + 1.7 * var(--gutter)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ring); border: 3px solid var(--line); }
+.court .spot::after { content: ""; position: absolute; z-index: -2; left: calc(50% - 1.5px); top: -13px; bottom: -13px; width: 3px; background: var(--line); }
+
+.court .floor > .side { padding-top: 10px; }
+.court .things { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.court .things b { font-size: 1.4rem; font-stretch: 84%; font-weight: 660; }
+.court .things span { font-size: 1rem; color: var(--quiet); }
+.court .stops, .court .stops li { position: relative; }
+.court .stops button { position: relative; width: 100%; min-height: clamp(40px, 5.6svh, 52px); display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: center; background: none; border: 0; padding: 3px 0; text-align: left; line-height: 1.2; }
+.court .stops button > span:last-child { padding-top: 3px; }
+.court .stops button:hover > span:last-child { text-decoration: underline; text-underline-offset: .2em; }
+/* A tile of the hopscotch: left foot, right foot. It is painted in when the stop is done. */
+.court .mark { width: 32px; height: 32px; display: grid; place-items: center; padding-top: 3px; border: 2.5px solid #ffffffa6; border-radius: 6px; font-size: 1.05rem; font-weight: 680; line-height: 1; }
+.court .stops li:nth-child(even) .mark { margin-left: 18px; }
+.court .stops [aria-current=step] { font-weight: 640; }
+.court .stops [aria-current=step] .mark { border-color: var(--marigold); background: var(--marigold); color: var(--ink); }
+.court .stops .done .mark { font-size: 0; border-color: #fff; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6a62' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5 5L20 6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+/* An arrow points at the stop to tap next, in the margin beside its yellow tile. It goes once a stop has been done. */
+.court .nudge { display: none; position: absolute; left: -38px; top: 50%; width: 30px; height: 16px; margin-top: -8px; fill: none; stroke: var(--marigold); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.court .afresh { margin-top: 6px; min-height: 40px; background: none; border: 0; padding: 4px 0 0; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .25em; }
+.court .afresh[hidden] { display: none; }
+@media (min-width: 1131px) {
+  .court .stops [aria-current=step] .nudge { display: block; }
+  .court .stops:has(.done) .nudge { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .court .stops [aria-current=step] .nudge { animation: court-nudge 1.6s ease-in-out infinite; }
+  .court .stops .done .mark { animation: court-hop .45s cubic-bezier(.3, 1.6, .5, 1); }
+}
+@keyframes court-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes court-hop { 0% { transform: none; } 45% { transform: translateY(-9px) rotate(-7deg); } }
+
+/* What just happened */
+.court .said { padding-top: 10px; }
+.court .said h3 { font-size: 1.9rem; line-height: 1.04; font-stretch: 80%; font-weight: 680; }
+.court .said p { margin-top: 10px; color: var(--quiet); max-width: 27em; font-size: 1.06rem; line-height: 1.4; }
+.court .acts { margin-top: 12px; }
+.court .acts .btn { min-height: 44px; font-size: 1.0625rem; }
+.court .acts .btn.plain { color: #fff; }
+.court .acts .btn[hidden] { display: none; }
+.court noscript p { padding: 0 24px 20px; }
+
+/* Full screen */
+.court.full { --room: 142px; position: fixed; inset: 0; width: 100%; height: 100%; border-radius: 0; overflow: auto; display: flex; flex-direction: column; }
+.court.full .bar { position: sticky; top: 0; z-index: 6; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
+.court.full .pitch { flex: 1 0 auto; display: grid; align-items: center; }
+.court.full .floor { width: 100%; max-width: 1240px; margin-inline: auto; }
+.court.full .spot::after { display: none; }
+@media (min-width: 1700px) and (min-height: 960px) { .court.full { --z: 1.25; } }
+@media (min-width: 2300px) and (min-height: 1250px) { .court.full { --z: 1.6; } }
+
+@media (max-width: 1130px) {
+  .court .bar { justify-content: flex-start; }
+  .court .plate { margin-right: auto; }
+  .court .bar .wide { order: 1; }
+  .court .bar::after { content: ""; order: 1; width: 100%; }
+  .court .bar fieldset { order: 2; }
+  .court .bar fieldset:first-of-type { margin-right: auto; }
+  .court .pitch { padding: 24px; }
+  .court .spot { height: clamp(430px, calc(100svh - 190px), 716px); }
+  .court.full .spot { height: clamp(430px, calc(100svh - 330px), 716px); }
+  .court .spot::after { display: none; }
+  .court .floor > .side { padding: 0 0 22px; min-width: 0; }
+  .court .stops { display: flex; overflow-x: auto; scrollbar-width: none; padding: 10px 4px 6px; }
+  .court .stops li { flex: none; padding-right: 22px; }
+  .court .stops li:nth-child(even) .mark { margin-left: 0; }
+  .court .stops button { grid-template-columns: 1fr; gap: 6px; width: max-content; max-width: 150px; min-height: 80px; align-content: start; }
+  .court .afresh { margin: 0; }
+}
+@media (max-width: 1000px) {
+  .yard { padding-block: 50px; scroll-margin-top: -60px; }
+  .yard .intro { grid-template-columns: minmax(0, 1fr); }
+  .yard .intro .lead { justify-self: start; }
+}
+@media (max-width: 760px) {
+  /* Edge to edge on a phone */
+  .court:not(.full) { margin-inline: calc(-1 * var(--side)); border-radius: 0; }
+  .court .bar { padding-inline: var(--side); }
+  .court .bar fieldset { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .court .bar input:focus-visible + span { outline-offset: -3px; }
+  .court.full .bar { position: static; }
+  .court .pitch { padding: 18px var(--side) 0; }
+  .court .pitch::before { display: none; }
+  .court.full .pitch { display: block; }
+  .court .floor { display: flex; flex-direction: column; align-items: center; }
+  .court .floor > .side { width: 100%; padding-bottom: 14px; }
+  /* What just happened stays in view under the phone while the visitor taps */
+  .court .said { position: sticky; bottom: 0; z-index: 5; width: calc(100% + 2 * var(--side)); min-height: 142px; margin: 16px 0 0; padding: 14px var(--side) 12px; background: var(--board); border-top: 6px solid var(--marigold); }
+  .court .said h3 { font-size: 1.45rem; }
+  .court .said p { margin-top: 5px; font-size: 1.03rem; line-height: 1.35; }
+  .court .acts { margin: 0; display: flex; gap: 8px; }
+  .court .acts:has(.btn:not([hidden])) { margin-top: 10px; }
+  .court .acts .btn { min-height: 44px; padding-inline: 16px; font-size: 1.03rem; }
+}

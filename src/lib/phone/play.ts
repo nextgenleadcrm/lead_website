@@ -1,12 +1,13 @@
 /** Puts the phone of /mobile-app on the page: taps, typing, the clock, and the dot on the painted line. What a tap means is in model.ts. */
 import { STOPS, type KindId, type StopId } from './data.ts';
 import { act, clock, start, type Later, type Role, type State } from './model.ts';
+import { fullScreen, scrollSteps } from '../court.ts';
 import { appView, leftText, leftTone, otherName, otherView, rows } from './view.ts';
 
 export function play(root: HTMLElement): void {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
   const app = $('[data-app]'), other = $('[data-other]'), small = $('.small-phone'), line = $('.wire'), dot = $('.wire i');
-  const h = $('[data-h]'), p = $('[data-p]'), next = $<HTMLButtonElement>('[data-next]'), clinic = $<HTMLButtonElement>('[data-clinic]'), see = $<HTMLButtonElement>('[data-see]'), who = $('[data-who]'), count = $('[data-count]');
+  const h = $('[data-h]'), p = $('[data-p]'), next = $<HTMLButtonElement>('[data-next]'), clinic = $<HTMLButtonElement>('[data-clinic]'), see = $<HTMLButtonElement>('[data-see]'), who = $('[data-who]'), count = $('[data-count]'), afresh = $<HTMLButtonElement>('[data-afresh]');
   const stops = $('.stops'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let s: State = start(), timers: number[] = [], typing = 0, toast = 0, toastText = '', opener = '';
 
@@ -54,7 +55,9 @@ export function play(root: HTMLElement): void {
       b.querySelector('.hide')!.textContent = done ? ', done' : '';
     });
     const mine = STOPS.filter((x) => x.role === s.role);
-    count.textContent = `${mine.filter((x) => s.done.includes(x.id)).length} of ${mine.length} tried`;
+    const tried = mine.filter((x) => s.done.includes(x.id)).length;
+    count.textContent = tried === mine.length ? `All ${tried} tried` : `${tried} of ${mine.length} tried`;
+    afresh.hidden = !s.done.length;
   }
   /** The dot goes to the other phone, or comes from it. Then the message is there. */
   function travel(back: boolean, then: () => void) {
@@ -154,29 +157,20 @@ export function play(root: HTMLElement): void {
   }));
   see.addEventListener('click', () => small.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
 
-  // Scrolling down the page while the phone is in view goes to the next stop in "Things to try", one stop every 200 px.
-  // Stops already visited by scrolling are skipped, scrolling up does nothing, and the reader's own choice ends it for good.
-  const visited = new Set<StopId>();
-  let walking = false, auto = true, travelled = 0, lastY = window.scrollY;
-  const takeOver = () => { auto = false; };
-  stops.addEventListener('click', takeOver);
-  next.addEventListener('click', takeOver);
-  clinic.addEventListener('click', takeOver);
-  app.addEventListener('click', takeOver);
-  root.addEventListener('change', takeOver);
-  new IntersectionObserver((e) => { walking = e[0].isIntersecting; }, { threshold: 0.2 }).observe(root.closest('section') ?? root);
-  window.addEventListener('scroll', () => {
-    const dy = window.scrollY - lastY;
-    lastY = window.scrollY;
-    if (!auto || !walking || dy <= 0) return;
-    travelled += dy;
-    if (travelled < 200) return;
-    travelled = 0;
+  // Stops already visited by scrolling are skipped, and the reader's own choice ends the scrolling for good
+  const visited = new Set<StopId | null>([s.stop]);
+  const takeOver = scrollSteps(root, () => {
     const step = STOPS.find((x) => x.role === s.role && !s.done.includes(x.id) && !visited.has(x.id));
     if (!step) return;
     visited.add(step.id);
     pickStop(step.id, false);
-  }, { passive: true });
+  });
+  for (const el of [stops, next, clinic, app]) el.addEventListener('click', takeOver);
+  root.addEventListener('change', takeOver);
+
+  afresh.addEventListener('click', () => { again(start(s.kind, s.role)); app.focus({ preventScroll: true }); });
+
+  fullScreen(root, takeOver);
 
   // The clock runs only while the phone can be seen
   let seen = false;
