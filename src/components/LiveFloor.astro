@@ -15,6 +15,8 @@ const names = DESKS.map((d) => t(d.name));
     </div>
     <p class="hint">{t('Tap {names} or {last} to send them on a break. The number over each person is their open leads.', { names: names.slice(0, -1).join(', '), last: names.at(-1)! })}</p>
     <label class="switch"><input type="checkbox" id="silent" /><span>{t('First person doesn’t reply')}</span></label>
+    <!-- Points at the next thing to try. A pointer only: the controls themselves are there for the keyboard -->
+    <button type="button" class="try" id="try" tabindex="-1" aria-hidden="true" hidden><b></b><span></span></button>
   </div>
 </div>
 
@@ -140,12 +142,62 @@ const names = DESKS.map((d) => t(d.name));
   function release() { const all = waiting; waiting = []; all.forEach((go) => go()); }
   function toggle(i: number) {
     touched = true;
+    done.add('break');
     const r = reps[i];
     r.state = r.state === 'break' ? 'online' : 'break';
     say.textContent = r.state === 'break' ? t('{name} is on a break and gets no new leads.', { name: r.name }) : t('{name} is back.', { name: r.name });
     draw();
     if (r.state === 'online') release();
+    point();
   }
+
+  // Four things worth a click, in turn. A yellow tag stands at the next one not yet done, in whatever order they are done.
+  const pill = document.getElementById('try')!, panel = pill.parentElement!;
+  const STEPS = ['send', 'silent', 'moved', 'break'] as const;
+  const done = new Set<(typeof STEPS)[number]>();
+  const button = (i: number) => live.querySelector<HTMLElement>(`[data-send="${i}"]`)!;
+  function next(): { n: number; on: Element; text: string } | null {
+    const step = STEPS.find((s) => !done.has(s));
+    if (!step) return null;
+    const n = STEPS.indexOf(step) + 1;
+    if (step === 'send') return { n, on: button(0), text: t('Click to send a message') };
+    if (step === 'break') return { n, on: parts[parts.length - 1].g, text: t('Click a person to give them a break') };
+    if (step === 'silent' || !silent.checked) return { n, on: silent.parentElement!, text: t('Now switch this on') };
+    return { n, on: button(0), text: t('Send again and watch it move') };
+  }
+  function point() {
+    const want = next();
+    live.querySelectorAll('.wanted').forEach((x) => x.classList.remove('wanted'));
+    pill.hidden = !want;
+    if (!want) return;
+    want.on.classList.add('wanted');
+    pill.querySelector('b')!.textContent = String(want.n);
+    pill.querySelector('span')!.textContent = want.text;
+    const p = panel.getBoundingClientRect(), w = pill.offsetWidth, h = pill.offsetHeight;
+    const isSwitch = want.on === silent.parentElement;
+    let r = want.on.getBoundingClientRect(), side = 'above';
+    // The switch's row is as wide as its column: go by where its words end
+    if (isSwitch) r = new DOMRect(r.left, r.top, want.on.querySelector('span')!.getBoundingClientRect().right - r.left, r.height);
+    if (isSwitch) side = r.right + 16 + w <= p.right ? 'beside' : 'below';
+    else if (want.on.hasAttribute('data-rep')) side = 'below';
+    const wide = r.width > p.width * 0.7; // one button to a line, on a phone
+    const x = side === 'beside' ? r.right + 16 : side === 'above' && wide ? r.right - w - 6 : r.left + r.width / 2 - w / 2;
+    const y = side === 'beside' ? r.top + r.height / 2 - h / 2 : side === 'below' ? r.bottom + 8 : r.top - h - (wide ? -4 : 9);
+    const left = Math.max(6, Math.min(x - p.left, p.width - w - 6));
+    pill.dataset.side = side;
+    pill.style.left = `${left}px`;
+    pill.style.top = `${y - p.top}px`;
+    pill.style.setProperty('--at', `${Math.max(18, Math.min(r.left + r.width / 2 - p.left - left, w - 18))}px`);
+  }
+  pill.addEventListener('click', () => next()?.on.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  silent.addEventListener('change', () => { touched = true; if (silent.checked) done.add('silent'); point(); });
+  const sends = (number: number) => {
+    touched = true;
+    done.add('send');
+    if (silent.checked) done.add('silent').add('moved');
+    point();
+    void send(number);
+  };
 
   let touched = false;
   // Another business: its own signs, the same rule
@@ -158,14 +210,19 @@ const names = DESKS.map((d) => t(d.name));
       live.querySelector(`[data-send="${i}"]`)!.textContent = t('Write to {number}', { number: name });
     });
     say.textContent = t('{business} might have a number for {a} and one for {b}. Send a message to one of them.', { business: b.name, a: b.doors[0].toLowerCase(), b: b.doors[1].toLowerCase() });
+    point();
   }));
-  live.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((b) => b.addEventListener('click', () => { touched = true; void send(+b.dataset.send!); }));
+  live.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((b) => b.addEventListener('click', () => sends(+b.dataset.send!)));
   parts.forEach(({ g }, i) => {
     g.addEventListener('click', () => toggle(i));
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } });
   });
-  document.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { touched = true; void send(0); }));
+  document.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => sends(0)));
   draw();
+  // The buttons and the drawing change size with the window, the language's font and the business chosen
+  const watch = new ResizeObserver(point);
+  [panel, svg, ...live.querySelectorAll('[data-send]')].forEach((x) => watch.observe(x));
+  document.fonts.ready.then(point);
 
   // Once, when it is first seen: one lead that is answered, and one that has to move. Then it waits for the visitor.
   if (!still) new IntersectionObserver(async (seen, me) => {
@@ -192,11 +249,12 @@ const names = DESKS.map((d) => t(d.name));
   .live [data-rep] .num { font-size: 24px; font-weight: 680; }
   .live [data-rep].away .num { font-size: 17px; }
   .live .clock { opacity: 0; stroke-dasharray: 1; }
+  .live [data-rep].wanted .plate { stroke: var(--marigold); stroke-width: 6; }
 </style>
 <style>
   .live { display: contents; }
   .stage { min-width: 0; }
-  .panel { background: var(--paper); border-radius: 12px; padding: 20px 26px 16px; display: grid; grid-template-columns: minmax(0, 1.05fr) auto; gap: 8px 40px; align-items: center; }
+  .panel { position: relative; background: var(--paper); border-radius: 12px; padding: 20px 26px 16px; display: grid; grid-template-columns: minmax(0, 1.05fr) auto; gap: 8px 40px; align-items: center; }
   .say { font-size: 1.4rem; line-height: 1.28; font-weight: 580; font-stretch: 90%; min-height: 2.56em; display: flex; align-items: center; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   .buttons button { min-height: 48px; padding: 6px 15px 3px; border: 0; border-radius: 8px; background: var(--floor); font-weight: 580; border-left: 9px solid var(--c); text-align: left; }
@@ -208,6 +266,23 @@ const names = DESKS.map((d) => t(d.name));
   .switch input:checked::after { transform: translateX(20px); }
   .switch span { padding-top: 3px; }
   .hint { font-size: 1rem; line-height: 1.4; color: var(--soft); }
-  @media (max-width: 1080px) { .panel { grid-template-columns: 1fr; padding: 18px 18px 14px; gap: 14px; } .say { min-height: 3.84em; font-size: 1.3rem; } .buttons { order: 1; } .switch { order: 2; } .hint { order: 3; } }
-  @media (max-width: 520px) { .buttons { display: grid; } }
+  /* The tag that asks for the next click */
+  .try { position: absolute; left: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 15px 3px 6px; border: 0; border-radius: 999px; background: var(--marigold); color: var(--ink); font-weight: 660; font-stretch: 88%; white-space: nowrap; box-shadow: 0 4px 14px #07343a3d; cursor: pointer; }
+  .try[hidden] { display: none; }
+  .try b { display: grid; place-items: center; width: 25px; height: 25px; padding-top: 2px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .9rem; line-height: 1; margin-bottom: 2px; }
+  .try::after { content: ""; position: absolute; border: 8px solid transparent; }
+  .try[data-side=above]::after { top: 100%; left: calc(var(--at) - 8px); border-top-color: var(--marigold); border-bottom-width: 0; }
+  .try[data-side=below]::after { bottom: 100%; left: calc(var(--at) - 8px); border-bottom-color: var(--marigold); border-top-width: 0; }
+  .try[data-side=beside]::after { right: 100%; top: calc(50% - 8px); border-right-color: var(--marigold); border-left-width: 0; }
+  .buttons button.wanted, .switch.wanted input { box-shadow: 0 0 0 3px var(--marigold); }
+  @media (prefers-reduced-motion: no-preference) {
+    .try { transition: left .45s cubic-bezier(.4, 0, .2, 1), top .45s cubic-bezier(.4, 0, .2, 1); animation: try-bob 1.5s ease-in-out infinite; }
+    .try[data-side=beside] { animation-name: try-nudge; }
+    .buttons button.wanted, .switch.wanted input { animation: try-ring 1.5s ease-out infinite; }
+  }
+  @keyframes try-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes try-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+  @keyframes try-ring { 0% { box-shadow: 0 0 0 0 var(--marigold); } 70% { box-shadow: 0 0 0 9px #ffb81c00; } 100% { box-shadow: 0 0 0 0 #ffb81c00; } }
+  @media (max-width: 1080px) { .panel { grid-template-columns: 1fr; padding: 18px 18px 14px; gap: 14px; } .say { min-height: 3.84em; align-items: flex-start; font-size: 1.3rem; } .buttons { order: 1; } .switch { order: 2; } .hint { order: 3; } }
+  @media (max-width: 520px) { .buttons { display: grid; margin-top: 20px; } .switch.wanted { margin-bottom: 34px; } }
 </style>

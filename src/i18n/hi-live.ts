@@ -61,6 +61,8 @@ export const HI_LIVE: Record<string, string> = {
 
   // The corridor
   '{s} seconds': '{s} सेकंड', '{m} min {s} s': '{m} मिनट {s} सेकंड', '{m} min': '{m} मिनट',
+  'Click to send a message': 'संदेश भेजने के लिए क्लिक करें', 'Now switch this on': 'अब इसे चालू करें',
+  'Send again and watch it move': 'फिर भेजें और आगे जाते देखें', 'Click a person to give them a break': 'ब्रेक देने के लिए किसी पर क्लिक करें',
   'Meera has {time} left to reply.': 'जवाब के लिए मीरा के पास {time} बचे हैं।',
   '{a} did not reply, so {b} has it now, with {time} left.': '{a} का जवाब नहीं आया, इसलिए लीड अब {b} के पास है। {time} बचे हैं।',
   'Two moves and no reply. The lead stays with Sana, and Priya gets an alert.': 'दो बार आगे गई, फिर भी जवाब नहीं आया। लीड सना के पास रहेगी और प्रिया को अलर्ट मिलेगा।',
