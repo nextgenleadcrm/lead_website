@@ -4,21 +4,25 @@ import Base from './Base.astro';
 import { page } from '../i18n/page';
 interface Props { title: string; description: string; updated: string }
 const { title, description, updated } = Astro.props;
-const { t } = page(Astro);
+const { t, to } = page(Astro);
 ---
 <Base title={title} description={description}>
   <section class="band legal-band"><div class="wrap">
     <article class="legal">
+      <a class="back" href={to('/')}>{t('Back to home')}</a>
       <p class="meta">{t('Lead Desk · Last updated {date}', { date: updated })}</p>
       <h1>{title}</h1>
       <slot />
+      <a class="back foot" href={to('/')}>{t('Back to home')}</a>
     </article>
   </div></section>
 </Base>
 <style>
-  .legal-band { padding-top: clamp(96px, 12vw, 150px); }
+  .legal-band { padding-top: clamp(16px, 2.5vw, 32px); }
   .legal { max-width: 68ch; }
   .meta { color: var(--soft); font-size: 1rem; }
+  .back { display: inline-block; margin-bottom: 14px; color: var(--teal-ink); font-weight: 600; font-size: 1rem; }
+  .back.foot { display: block; margin: 44px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); }
   h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 680; font-stretch: 86%; line-height: 1.05; margin: 10px 0 36px; }
   .legal :global(h2) { font-size: 1.6rem; font-weight: 640; font-stretch: 86%; line-height: 1.15; margin: 40px 0 12px; }
   .legal :global(p), .legal :global(li) { color: var(--ink); line-height: 1.6; font-size: 1.0625rem; }

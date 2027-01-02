@@ -9,6 +9,7 @@ export const HI: Record<string, string> = {
   'AI assistant': 'AI असिस्टेंट', 'Answers at night, and knows when to stop': 'रात में जवाब देता है, और रुकना जानता है',
   'Mobile app': 'मोबाइल ऐप', 'Leads in your team’s pocket': 'लीड आपकी टीम की जेब में',
   'Privacy and security': 'गोपनीयता और सुरक्षा', 'Who can see a customer’s details': 'ग्राहक की जानकारी कौन देख सकता है',
+  'Back to home': 'होम पर वापस जाएँ',
   'Sign in': 'साइन इन', 'Book a demo': 'डेमो बुक करें', 'Chat with us': 'हमसे चैट करें',
   'See it with your own numbers': 'इसे अपने नंबरों के साथ देखें', 'In 30 minutes we show you Lead Desk with your numbers, your team and the questions your customers ask.': '30 मिनट में हम आपको Lead Desk आपके नंबरों, आपकी टीम और आपके ग्राहकों के सवालों के साथ दिखाते हैं।',
   'Lead Desk is made and run by {company}.': 'Lead Desk को {company} बनाता और चलाता है।', 'Privacy policy': 'गोपनीयता नीति', 'Terms of use': 'उपयोग की शर्तें',
