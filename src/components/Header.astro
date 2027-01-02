@@ -42,7 +42,7 @@ const menu = PAGES.filter((p) => p.href !== '/security');
   addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
 </script>
 <style>
-  .sign { position: sticky; top: 14px; z-index: 20; width: min(var(--wrap) + 40px, 100% - 24px); margin: 14px auto 0; }
+  .sign { position: sticky; top: 4px; z-index: 20; width: min(var(--wrap) + 40px, 100% - 24px); margin: 4px auto 0; }
   .rod { position: absolute; top: -40px; left: 70px; width: 4px; height: 42px; background: #6d8a8c; }
   .rod.right { left: auto; right: 70px; }
   .panel { box-shadow: 0 0 0 1px #2a5d63; display: flex; align-items: center; gap: 22px; background: var(--sign); border-radius: 10px; padding: 9px 10px 9px 18px; position: relative; }

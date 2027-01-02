@@ -22,6 +22,7 @@ const names = DESKS.map((d) => t(d.name));
 
 <script>
   import { t, tAll } from '../i18n/live';
+  import { chime } from '../lib/chime';
   import { choose, type Rep } from '../lib/routing';
   import { BUSINESSES } from '../lib/businesses';
   import { at } from '../lib/iso';
@@ -142,6 +143,7 @@ const names = DESKS.map((d) => t(d.name));
   function release() { const all = waiting; waiting = []; all.forEach((go) => go()); }
   function toggle(i: number) {
     touched = true;
+    chime(440);
     done.add('break');
     const r = reps[i];
     r.state = r.state === 'break' ? 'online' : 'break';
@@ -173,7 +175,8 @@ const names = DESKS.map((d) => t(d.name));
     want.on.classList.add('wanted');
     pill.querySelector('b')!.textContent = String(want.n);
     pill.querySelector('span')!.textContent = want.text;
-    const p = panel.getBoundingClientRect(), w = pill.offsetWidth, h = pill.offsetHeight;
+    // The page may be scaled (the first screen fits the window): measure on screen, and place in the panel's own units
+    const p = panel.getBoundingClientRect(), k = p.width / panel.offsetWidth, w = pill.offsetWidth * k, h = pill.offsetHeight * k;
     const isSwitch = want.on === silent.parentElement;
     let r = want.on.getBoundingClientRect(), side = 'above';
     // The switch's row is as wide as its column: go by where its words end
@@ -185,14 +188,15 @@ const names = DESKS.map((d) => t(d.name));
     const y = side === 'beside' ? r.top + r.height / 2 - h / 2 : side === 'below' ? r.bottom + 8 : r.top - h - (wide ? -4 : 9);
     const left = Math.max(6, Math.min(x - p.left, p.width - w - 6));
     pill.dataset.side = side;
-    pill.style.left = `${left}px`;
-    pill.style.top = `${y - p.top}px`;
-    pill.style.setProperty('--at', `${Math.max(18, Math.min(r.left + r.width / 2 - p.left - left, w - 18))}px`);
+    pill.style.left = `${left / k}px`;
+    pill.style.top = `${(y - p.top) / k}px`;
+    pill.style.setProperty('--at', `${Math.max(18, Math.min(r.left + r.width / 2 - p.left - left, w - 18)) / k}px`);
   }
   pill.addEventListener('click', () => next()?.on.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  silent.addEventListener('change', () => { touched = true; if (silent.checked) done.add('silent'); point(); });
+  silent.addEventListener('change', () => { touched = true; chime(520); if (silent.checked) done.add('silent'); point(); });
   const sends = (number: number) => {
     touched = true;
+    chime(660);
     done.add('send');
     if (silent.checked) done.add('silent').add('moved');
     point();

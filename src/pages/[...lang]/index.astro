@@ -83,6 +83,8 @@ const kinds = within(() => tAll(BUSINESSES));
 </Base>
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; padding-top: 24px; }
+  /* On a wide window the first screen is scaled to fit (the script below sets --z; 1 = as designed) */
+  @media (min-width: 1081px) { .hero { transform: scale(var(--z, 1)); transform-origin: top center; } }
   .text { display: grid; gap: 26px; position: relative; z-index: 2; margin-right: -80px; padding-bottom: 20px; pointer-events: none; }
   .text > * { pointer-events: auto; justify-self: start; }
   .text .lead { max-width: 20.5em; }
@@ -102,6 +104,7 @@ const kinds = within(() => tAll(BUSINESSES));
   .kinds input:checked + span { background: var(--sign); color: #fff; }
   .kinds input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
   .hero :global(.stage) { margin: 0 calc(min(var(--wrap), 100vw - 2 * var(--side)) / 2 - 50vw + 8px) 0 -30px; }
+  .hero :global(.scene) { width: 88%; margin-inline: auto; } /* the live floor drawing, a little smaller so the section fits the screen */
   .hero :global(.panel) { grid-column: 1 / -1; margin-top: 6px; }
   .journey { position: relative; margin-top: clamp(50px, 7vw, 96px); }
   .head { max-width: 13em; margin-bottom: clamp(36px, 5vw, 64px); }
@@ -127,3 +130,26 @@ const kinds = within(() => tAll(BUSINESSES));
     .phones .handset + .handset { margin-top: 32px; margin-bottom: -32px; }
   }
 </style>
+<script>
+  // Fit the first screen to the window: the hero (text, drawing and the live panel) shrinks to show under the menu bar, and grows on a tall window (up to 115 %, and only while it fits the width).
+  // A transform leaves the layout alone, so one measure is enough. Two-column layout only; a phone scrolls as before.
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const wide = matchMedia('(min-width: 1081px)');
+  function fit() {
+    hero.style.removeProperty('--z');
+    hero.style.removeProperty('margin-bottom');
+    if (!wide.matches) return;
+    const h = hero.offsetHeight, w = hero.offsetWidth;
+    const room = innerHeight - hero.getBoundingClientRect().top - 12; // from the menu bar to the bottom of the window
+    // The drawing bleeds to the window's edges, so it also has to stay inside them when it grows
+    const sc = document.querySelector<HTMLElement>('.hero .stage')!.getBoundingClientRect(), mid = innerWidth / 2;
+    const across = Math.min((innerWidth - 8 - mid) / (sc.right - mid), (mid - 8) / (mid - sc.left));
+    const z = Math.min(Math.max(room / h, 0.55), 1.15, (innerWidth - 40) / w, across);
+    hero.style.setProperty('--z', String(z));
+    hero.style.marginBottom = `${h * (z - 1)}px`; // the space below follows the smaller or larger screen
+  }
+  fit();
+  addEventListener('resize', fit);
+  document.fonts.ready.then(fit);
+</script>
+

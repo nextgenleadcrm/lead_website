@@ -3,6 +3,7 @@ import { t } from '../../i18n/live.ts';
 import { STOPS, type KindId, type StopId } from './data.ts';
 import { act, clock, start, type Later, type Role, type State } from './model.ts';
 import { fullScreen, scrollSteps } from '../court.ts';
+import { chime } from '../chime.ts';
 import { appView, leftText, leftTone, otherName, otherView, rows } from './view.ts';
 
 export function play(root: HTMLElement): void {
@@ -157,6 +158,10 @@ export function play(root: HTMLElement): void {
     if (first && s.role === 'rep') again(s, first.id);
   }));
   see.addEventListener('click', () => small.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
+
+  // A soft chime for each press (buttons, including the phone's own) and each switch (changes)
+  root.addEventListener('click', (e) => { if ((e.target as Element).closest('button')) chime(520); });
+  root.addEventListener('change', (e) => { if ((e.target as Element).matches('input')) chime(460); });
 
   // Stops already visited by scrolling are skipped, and the reader's own choice ends the scrolling for good
   const visited = new Set<StopId | null>([s.stop]);

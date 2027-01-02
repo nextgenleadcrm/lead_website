@@ -4,6 +4,7 @@ import type { Lang } from '../i18n/t.ts';
 import { ASKS, outcome, type DocId, type Outcome } from './assistant.ts';
 import { fullScreen, scrollSteps } from './court.ts';
 import { esc } from './phone/view.ts';
+import { chime } from './chime.ts';
 
 export function play(root: HTMLElement): void {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!, all = <T extends Element>(q: string) => [...root.querySelectorAll<T>(q)];
@@ -79,6 +80,10 @@ export function play(root: HTMLElement): void {
   const boxes = all<HTMLInputElement>('[name=ai-doc]');
   const readPages = () => { docs.clear(); boxes.forEach((b) => { if (b.checked) docs.add(b.value as DocId); }); };
   const setShift = (day: boolean) => { shift = day; root.classList.toggle('night', !day); all<HTMLInputElement>('[name=ai-shift]').forEach((r) => { r.checked = (r.value === 'day') === day; }); };
+
+  // A soft chime for each press (buttons) and each switch or box (changes)
+  root.addEventListener('click', (e) => { if ((e.target as Element).closest('button')) chime(520); });
+  root.addEventListener('change', (e) => { if ((e.target as Element).matches('input')) chime(460); });
 
   const takeOver = scrollSteps(root, () => { const a = ASKS.find((x) => !asked.has(x.id) && !seen.has(x.id)); if (a) ask(a.id, false); });
   for (const type of ['click', 'change'] as const) root.addEventListener(type, takeOver);
